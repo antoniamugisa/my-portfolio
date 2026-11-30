@@ -24,9 +24,9 @@ export const anidojoMeta: CaseStudyMeta = {
 };
 
 export const dalGazetteMeta: CaseStudyMeta = {
-  role: 'Solo: app and scraper',
+  role: 'Solo: design and development',
   timeline: 'Sep 2025 – present',
-  stack: ['React Native + Expo', 'TypeScript', 'Express + Cheerio', 'React Navigation'],
+  stack: ['React Native + Expo', 'TypeScript', 'WordPress REST API', 'AsyncStorage', 'Expo Speech + Notifications'],
   overview: (
     <>
       Dalhousie's student newspaper does great work, but only on a website. I'm bringing it to students' phones, where
