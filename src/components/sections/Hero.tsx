@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Github, Linkedin, Send } from 'lucide-react';
-import { XLogo } from '@/components/ui/x-logo';
 
 const Hero: React.FC = () => {
   return (
@@ -97,14 +96,6 @@ const Hero: React.FC = () => {
               className="flex h-9 w-9 items-center justify-center rounded-full border border-border transition-colors hover:bg-secondary"
             >
               <Linkedin className="h-4 w-4 text-foreground" />
-            </a>
-            <a
-              href="https://x.com/antmugisa"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-border transition-colors hover:bg-secondary"
-            >
-              <XLogo className="h-4 w-4 text-foreground" />
             </a>
           </div>
       </div>
