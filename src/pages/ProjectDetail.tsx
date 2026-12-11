@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useParams, Navigate } from 'react-router-dom';
+import { useParams, Navigate, useNavigate } from 'react-router-dom';
 import { projects } from '@/data/portfolio';
 import { Project } from '@/data/projects';
 import { caseStudies } from '@/pages/case-studies';
@@ -12,6 +12,7 @@ const loadBikeShareDemo = () => import('@/pages/bike-share-toronto/page');
 const BikeShareTorontoPage = lazy(loadBikeShareDemo);
 
 const ProjectDetail = () => {
+  const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const [bikeDemoOpen, setBikeDemoOpen] = useState(false);
 
@@ -87,13 +88,16 @@ const ProjectDetail = () => {
 
   const caseStudy = caseStudies[project.id];
   const hasBikeDemo = project.id === 'bike-share-toronto';
+  const openDemo = hasBikeDemo ? () => openBikeDemo()
+    : project.demoUrl.startsWith('/') ? () => navigate(project.demoUrl, { state: { from: '/projects/' + project.id } })
+    : undefined;
   const demoHref = project.demoUrl && /^https?:/.test(project.demoUrl) ? project.demoUrl : undefined;
   return (
     <>
       <CaseStudyLayout
         project={project}
         meta={caseStudy ? caseStudy.meta : standardMeta(project)}
-        onOpenDemo={hasBikeDemo ? () => openBikeDemo() : undefined}
+        onOpenDemo={openDemo}
         demoHref={demoHref}
       >
         {caseStudy ? (

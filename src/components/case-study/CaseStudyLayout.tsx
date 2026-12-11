@@ -1,3 +1,4 @@
+import { SceneSource } from './SceneSource';
 import React, { useRef } from 'react';
 import { ExternalLink, Github, Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -100,7 +101,7 @@ export function CaseStudyLayout({ project, meta, onOpenDemo, demoHref, children 
             </div>
           </div>
 
-          <div ref={bodyRef} className="case-study-body pt-10 pb-6">
+          <div ref={bodyRef} className="case-study-body pt-10 pb-24">
             <div className="lg:hidden">
               <TableOfContentsCompact containerRef={bodyRef} />
             </div>
@@ -166,6 +167,7 @@ function ProjectLinks({
   if (!hasCode && !onOpenDemo && !demoHref) return null;
   return (
     <div className={`flex-wrap items-center gap-2 ${className}`}>
+      {project.id === 'beyond-the-walls' && <SceneSource />}
       {hasCode && (
         <Button variant="outline" size="sm" asChild>
           <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">

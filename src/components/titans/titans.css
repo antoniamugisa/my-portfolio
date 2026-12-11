@@ -1,87 +1,182 @@
-/*
- * Colours for the titan town. Each shade sits between the page background
- * (0%) and foreground (100%), so the scene follows light and dark mode.
- *
- * The plain greys come first as a fallback for browsers without color-mix()
- * (Safari before 16.2); they match the site's light and dark palettes. The
- * @supports block then derives them from the live theme colours instead.
- */
 .aot-scene {
-  --aot-bg: hsl(var(--background));
-  --aot-shifter-eye: hsl(145 75% 42%);
-  --aot-bolt: hsl(48 100% 58%);
-  --aot-cloak: hsl(135 32% 34%);
-  --aot-blond: hsl(46 92% 56%);
-  --aot-scarf: hsl(2 74% 47%);
-  --aot-far: hsl(0 0% 95.8%); /* 5% */
-  --aot-cloud: hsl(0 0% 97.5%); /* 3% */
-  --aot-cloud-line: hsl(0 0% 86.4%); /* 16% */
-  --aot-shifter: hsl(0 0% 66.0%); /* 40% */
-  --aot-shifter-far: hsl(0 0% 74.5%); /* 30% */
-  --aot-shifter-line: hsl(0 0% 33.7%); /* 78% */
-  --aot-shifter-hair: hsl(0 0% 32.0%); /* 80% */
-  --aot-prop-back: hsl(0 0% 93.2%); /* 8% */
-  --aot-prop-front: hsl(0 0% 89.0%); /* 13% */
-  --aot-prop-line: hsl(0 0% 74.5%); /* 30% */
-  --aot-titan: hsl(0 0% 77.9%); /* 26% */
-  --aot-titan-far: hsl(0 0% 83.8%); /* 19% */
-  --aot-titan-line: hsl(0 0% 50.7%); /* 58% */
-  --aot-titan-detail: hsl(0 0% 62.6%); /* 44% */
-  --aot-ink: hsl(0 0% 23.5%); /* 90% */
-  --aot-jacket: hsl(0 0% 42.2%); /* 68% */
-  --aot-pants: hsl(0 0% 93.2%); /* 8% */
-  --aot-skin: hsl(0 0% 94.9%); /* 6% */
-  --aot-steel: hsl(0 0% 60.9%); /* 46% */
-  --aot-titan-lit: hsl(0 0% 69.4%); /* 36% */
-  --aot-titan-far-lit: hsl(0 0% 76.2%); /* 28% */
+  --zenith: #252335;
+  --midnight: #c56355;
+  --stars: .38;
+  --cloud-shadow: #833f4a;
+  --cloud-rim: #ffbf85;
+  --glow: #ff9c38;
+  --haze: #ffb05f;
+  --sun: #fff7d5;
+  --ridge: #905060;
+  --stone: #e6ad79;
+  --mortar: #a46252;
+  --roof: #b55539;
+  --timber: #593939;
+  --shine: #fff6cf;
+  --pine: #415653;
+  --window: #fff1bd;
+  --aot-bg: #fff2ce;
+  --aot-shifter-eye: #3aff94;
+  --aot-bolt: #ffbf25;
+  --aot-cloak: #2d694d;
+  --aot-blond: #ffcf53;
+  --aot-scarf: #b92d25;
+  --aot-far: #a77260;
+  --aot-cloud: #fff6e5;
+  --aot-cloud-line: #ffe9d2;
+  --aot-shifter: #b36c54;
+  --aot-shifter-far: #85473c;
+  --aot-shifter-line: #391e27;
+  --aot-shifter-hair: #251f25;
+  --aot-prop-back: #c18a6d;
+  --aot-prop-front: #f8cc93;
+  --aot-prop-line: #754532;
+  --aot-titan: #d88e72;
+  --aot-titan-far: #b26758;
+  --aot-titan-line: #502931;
+  --aot-titan-detail: #904938;
+  --aot-ink: #231e2b;
+  --aot-jacket: #97603c;
+  --aot-pants: #f3ebd8;
+  --aot-skin: #ffd2a0;
+  --aot-steel: #d9eff9;
+  --aot-titan-lit: #ffbf88;
+  --aot-titan-far-lit: #df835c;
 }
 
-.dark .aot-scene {
-  --aot-far: hsl(0 0% 19.0%);
-  --aot-cloud: hsl(0 0% 17.4%);
-  --aot-cloud-line: hsl(0 0% 27.8%);
-  --aot-shifter: hsl(0 0% 47.0%);
-  --aot-shifter-far: hsl(0 0% 39.0%);
-  --aot-shifter-line: hsl(0 0% 77.4%);
-  --aot-shifter-hair: hsl(0 0% 79.0%);
-  --aot-prop-back: hsl(0 0% 21.4%);
-  --aot-prop-front: hsl(0 0% 25.4%);
-  --aot-prop-line: hsl(0 0% 39.0%);
-  --aot-titan: hsl(0 0% 35.8%);
-  --aot-titan-far: hsl(0 0% 30.2%);
-  --aot-titan-line: hsl(0 0% 61.4%);
-  --aot-titan-detail: hsl(0 0% 50.2%);
-  --aot-ink: hsl(0 0% 87.0%);
-  --aot-jacket: hsl(0 0% 69.4%);
-  --aot-pants: hsl(0 0% 21.4%);
-  --aot-skin: hsl(0 0% 19.8%);
-  --aot-steel: hsl(0 0% 51.8%);
-  --aot-titan-lit: hsl(0 0% 43.8%);
-  --aot-titan-far-lit: hsl(0 0% 37.4%);
+.aot-scene[data-night="true"] {
+  --zenith: #080e22;
+  --midnight: #263b67;
+  --stars: 1;
+  --cloud-shadow: #1c294b;
+  --cloud-rim: #98b4d9;
+  --glow: #a9ccff;
+  --haze: #788db4;
+  --sun: #ecf7ff;
+  --ridge: #323d55;
+  --stone: #555e72;
+  --mortar: #2d374d;
+  --roof: #7c4040;
+  --timber: #1d1d2c;
+  --shine: #ffdc9d;
+  --pine: #172b33;
+  --window: #ffbd64;
+  --aot-far: #36394c;
+  --aot-cloud: #59627a;
+  --aot-cloud-line: #75778a;
+  --aot-prop-back: #484354;
+  --aot-prop-front: #75606a;
+  --aot-prop-line: #221f30;
+  --aot-titan: #b07066;
+  --aot-titan-far: #864d51;
+  --aot-titan-line: #261b2a;
+  --aot-titan-detail: #663640;
+  --aot-cloak: #428363;
 }
 
-@supports (color: color-mix(in srgb, red 50%, blue)) {
-  .aot-scene {
-    --aot-far: color-mix(in srgb, hsl(var(--foreground)) 5%, hsl(var(--background)));
-    --aot-cloud: color-mix(in srgb, hsl(var(--foreground)) 3%, hsl(var(--background)));
-    --aot-cloud-line: color-mix(in srgb, hsl(var(--foreground)) 16%, hsl(var(--background)));
-    --aot-shifter: color-mix(in srgb, hsl(var(--foreground)) 40%, hsl(var(--background)));
-    --aot-shifter-far: color-mix(in srgb, hsl(var(--foreground)) 30%, hsl(var(--background)));
-    --aot-shifter-line: color-mix(in srgb, hsl(var(--foreground)) 78%, hsl(var(--background)));
-    --aot-shifter-hair: color-mix(in srgb, hsl(var(--foreground)) 80%, hsl(var(--background)));
-    --aot-prop-back: color-mix(in srgb, hsl(var(--foreground)) 8%, hsl(var(--background)));
-    --aot-prop-front: color-mix(in srgb, hsl(var(--foreground)) 13%, hsl(var(--background)));
-    --aot-prop-line: color-mix(in srgb, hsl(var(--foreground)) 30%, hsl(var(--background)));
-    --aot-titan: color-mix(in srgb, hsl(var(--foreground)) 26%, hsl(var(--background)));
-    --aot-titan-far: color-mix(in srgb, hsl(var(--foreground)) 19%, hsl(var(--background)));
-    --aot-titan-line: color-mix(in srgb, hsl(var(--foreground)) 58%, hsl(var(--background)));
-    --aot-titan-detail: color-mix(in srgb, hsl(var(--foreground)) 44%, hsl(var(--background)));
-    --aot-ink: color-mix(in srgb, hsl(var(--foreground)) 90%, hsl(var(--background)));
-    --aot-jacket: color-mix(in srgb, hsl(var(--foreground)) 68%, hsl(var(--background)));
-    --aot-pants: color-mix(in srgb, hsl(var(--foreground)) 8%, hsl(var(--background)));
-    --aot-skin: color-mix(in srgb, hsl(var(--foreground)) 6%, hsl(var(--background)));
-    --aot-steel: color-mix(in srgb, hsl(var(--foreground)) 46%, hsl(var(--background)));
-    --aot-titan-lit: color-mix(in srgb, hsl(var(--foreground)) 36%, hsl(var(--background)));
-    --aot-titan-far-lit: color-mix(in srgb, hsl(var(--foreground)) 28%, hsl(var(--background)));
-  }
+@font-face {
+  font-family: Anton;
+  src: url('/fonts/anton/anton-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
 }
+
+.aot-scene {
+  --edge: clamp(18px,4.5vw,90px);
+  --accent: #ffbc70;
+  display: grid;
+  grid-template-rows: minmax(0,1fr) auto;
+  height: 100dvh;
+  background: #17151c;
+  color: #fff8e9;
+  isolation: isolate;
+}
+.aot-scene[data-night="true"] { --accent: #bedcff; background: #0b1120; }
+.aot-stage { position: relative; overflow: hidden; container-type: size; }
+.aot-stage > svg { display: block; }
+.aot-header, .aot-controls, .aot-playback, .aot-scene button, .aot-header a, .aot-title div {
+  display: flex;
+  align-items: center;
+}
+.aot-scene button, .aot-header a {
+  justify-content: center;
+  gap: 9px;
+  min-height: 40px;
+  min-width: 40px;
+  transition: color .2s, background .2s;
+}
+.aot-scene button:disabled { opacity: .52; cursor: default; }
+.aot-header {
+  position: absolute;
+  inset: max(2.8cqh,env(safe-area-inset-top)) var(--edge) auto;
+  gap: 24px;
+  font-size: 14px;
+}
+.aot-header a:first-child { margin-right: auto; }
+.aot-header button { border: 1px solid #fff5; border-radius: 50%; }
+.aot-header a:hover, .aot-playback button:is(:hover,[aria-pressed=true]), .aot-target:enabled:hover { color: var(--accent); }
+.aot-header button:hover { background: #fff2; }
+.aot-title {
+  position: absolute;
+  top: 15cqh;
+  left: var(--edge);
+  pointer-events: none;
+  user-select: none;
+}
+.aot-title div {
+  font: 600 clamp(10px,1.5cqh,14px) ui-monospace,monospace;
+  text-transform: uppercase;
+  letter-spacing: .16em;
+  gap: 12px;
+}
+.aot-title div span { width: 36px; height: 1px; background: currentColor; }
+.aot-title h1 {
+  font: 400 min(15cqh,11cqw)/.98 Anton, Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -.025em;
+  margin-top: 1.7cqh;
+  text-shadow: 0 .04em 0 #58233340, 0 .06em .24em #45142225;
+}
+.aot-controls {
+  justify-content: space-between;
+  position: relative;
+  padding: 13px var(--edge) max(13px,env(safe-area-inset-bottom));
+  font-size: 14px;
+}
+.aot-controls::before {
+  content: '';
+  position: absolute;
+  inset: -4vh 0 100%;
+  background: linear-gradient(transparent,#17151c88);
+  pointer-events: none;
+}
+.aot-target svg { color: var(--accent); }
+.aot-playback { gap: 6px; font-variant-numeric: tabular-nums; }
+.aot-playback button:nth-child(2) { width: 52px; }
+.aot-transform {
+  border-radius: 5px;
+  background: var(--accent);
+  color: #15131a;
+  padding-inline: 18px;
+  font-weight: 600;
+}
+.aot-transform:enabled:hover { background: #fff6df; }
+@media (max-width: 600px) {
+  .aot-header { gap: 16px; font-size: 13px; }
+  .aot-target span { position:absolute; clip-path: inset(50%); width:1px; height:1px; overflow:hidden; }
+  .aot-transform { padding-inline: 10px; font-size: 13px; }
+  .aot-playback { gap: 0; }
+  .aot-controls { padding-inline: 10px; }
+}
+@container (aspect-ratio < 1) {
+  .aot-title { top: 17cqh; }
+  .aot-title h1 { font-size: min(19cqw,13cqh); }
+  .aot-title div { letter-spacing: .09em; gap: 6px; }
+  .aot-title div span { width: 20px; }
+}
+@container (height < 460px) {
+  .aot-header { top: 6px; }
+  .aot-title { top: 51px; }
+  .aot-title div { display: none; }
+  .aot-title h1 { font-size: 12cqh; }
+}
+@media (max-height: 540px) { .aot-controls { padding-block: 4px; } }
