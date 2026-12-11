@@ -1,7 +1,14 @@
+import { ArrowLeft, ArrowUpRight, Crosshair, Moon, Pause, Play, RotateCcw, Sun, Zap } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
+import { Link, useLocation } from 'react-router-dom';
+import { useThemeContext } from '@/contexts/ThemeContext';
+import { Sky } from '@/components/titans/Sky';
+import { Wings } from '@/components/Wings';
 import React, { useEffect, useRef, useState } from 'react';
-import './titans.css';
-import { titanAnatomy } from './anatomy';
-import { AttackTitanFigure, Cloud, House, ScoutFigure, TitanFigure, Tree } from './figures';
+import '@/components/titans/titans.css';
+import { Landscape, Flock } from '@/components/titans/Landscape';
+import { titanAnatomy } from '@/components/titans/anatomy';
+import { AttackTitanFigure, Cloud, House, ScoutFigure, TitanFigure, Tree } from '@/components/titans/figures';
 
 /**
  * Titans' poses are drawn "on twos", like hand-drawn animation: the walk and
@@ -25,31 +32,14 @@ import {
   groundY,
   lift,
   mirror,
-  sky,
+  sceneSize,
   step,
   targetTitan,
   titanPoint,
   transform,
   type Prop,
   type Sim,
-} from './sim';
-
-/**
- * A little town at the bottom of every page (except Photos). Titans wander
- * through it behind the front row of houses, and scouts live on the rooftops
- * and treetops: they swing between perches, swoop down to cut a titan's nape,
- * land in the nearest tree, then hop back to a house. Every few kills a scout
- * swings off and another arrives.
- *
- * Clicking a titan sends the nearest scout after it. Clicking Eren turns him
- * into the Attack Titan, who runs off the way Eren was facing; he swings back
- * in as himself a moment later.
- *
- * This file only draws; the behaviour lives in sim.ts. Decorative: hidden
- * from screen readers, only titans and Eren take clicks, frozen for
- * reduced-motion users, paused when scrolled out of view.
- */
-
+} from '@/components/titans/sim';
 
 /** Static scenery only re-renders when it shakes. */
 const PropView = React.memo(function PropView({ p, g, dx }: { p: Prop; g: number; dx: number }) {
@@ -72,23 +62,31 @@ const PropView = React.memo(function PropView({ p, g, dx }: { p: Prop; g: number
 
 const shakeOffset = (p: Prop) => (p.shake > 0 ? Math.sin(p.shake * 70) * 2.2 * (p.shake / 0.5) : 0);
 
-const TitanStrip: React.FC = () => {
+const BeyondTheWalls = () => {
+  const { theme } = useThemeContext();
+  const { state } = useLocation();
+  const [night, setNight] = useState(theme === 'dark');
+  const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [slow, setSlow] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const simRef = useRef<Sim | null>(null);
   if (!simRef.current) {
-    simRef.current = createSim(typeof document === 'undefined' ? 1200 : document.documentElement.clientWidth);
+    const { W, H } = sceneSize(window.innerWidth, window.innerHeight);
+    simRef.current = createSim(W, H);
   }
   const [, setFrame] = useState(0);
   const redraw = () => setFrame((f) => (f + 1) % 1e6);
 
-  // the town is laid out for its width, so rebuild it when that changes
+  // Rebuild only when the logical stage dimensions change.
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
     const ro = new ResizeObserver(([e]) => {
-      const w = Math.round(e.contentRect.width);
-      if (w > 0 && w !== simRef.current!.W) {
-        simRef.current = createSim(w);
+      const { width, height } = e.contentRect;
+      if (!width || !height) return;
+      const { W, H } = sceneSize(width, height);
+      if (W !== simRef.current!.W || H !== simRef.current!.H) {
+        simRef.current = createSim(W, H);
         redraw();
       }
     });
@@ -98,6 +96,7 @@ const TitanStrip: React.FC = () => {
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const preferenceChanged = () => setPaused(reduce.matches);
     let raf = 0;
     let last = 0;
     // On a device that can't keep up, draw every other frame (a steady 30 fps)
@@ -112,7 +111,7 @@ const TitanStrip: React.FC = () => {
       const gap = last ? now - last : 1000 / 60;
       const dt = Math.min(0.05, gap / 1000);
       last = now;
-      if (simRef.current) step(simRef.current, dt);
+      if (simRef.current) step(simRef.current, slow ? dt * .35 : dt);
       avgFrame += (gap - avgFrame) * 0.05;
       if (!halfRate && avgFrame > 21) halfRate = true;
       else if (halfRate && avgFrame < 15) halfRate = false;
@@ -120,7 +119,7 @@ const TitanStrip: React.FC = () => {
       raf = requestAnimationFrame(loop);
     };
     const start = () => {
-      if (raf || reduce.matches || document.hidden || !onScreen) return;
+      if (raf || paused || document.hidden || !onScreen) return;
       last = 0;
       avgFrame = 1000 / 60;
       raf = requestAnimationFrame(loop);
@@ -129,7 +128,7 @@ const TitanStrip: React.FC = () => {
       cancelAnimationFrame(raf);
       raf = 0;
     };
-    const sync = () => (reduce.matches || document.hidden || !onScreen ? stop() : start());
+    const sync = () => (paused || document.hidden || !onScreen ? stop() : start());
 
     // only animate while the town is on screen (and not hidden by the router cache)
     const io = new IntersectionObserver(([e]) => {
@@ -138,19 +137,21 @@ const TitanStrip: React.FC = () => {
     });
     if (wrapRef.current) io.observe(wrapRef.current);
     document.addEventListener('visibilitychange', sync);
-    reduce.addEventListener('change', sync);
+    reduce.addEventListener('change', preferenceChanged);
     return () => {
       stop();
       io.disconnect();
       document.removeEventListener('visibilitychange', sync);
-      reduce.removeEventListener('change', sync);
+      reduce.removeEventListener('change', preferenceChanged);
     };
-  }, []);
+  }, [paused, slow]);
 
   const sim = simRef.current;
   const { W, H, k } = sim;
   const g = groundY(sim);
-  const animated = typeof window === 'undefined' || !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const animated = !paused;
+  const eren = sim.scouts.find(sc => sc.who === 'eren' && sc.state !== 'away');
+  const available = sim.titans.find(t => t.state === 'walk' && !t.clicked && !t.targeted && t.x > 0 && t.x < W);
 
 
   const props = (layer: Prop['layer']) =>
@@ -159,22 +160,23 @@ const TitanStrip: React.FC = () => {
       .map((p) => <PropView key={p.id} p={p} g={g} dx={shakeOffset(p)} />);
 
   return (
-    <div
-      ref={wrapRef}
-      aria-hidden="true"
-      className="aot-scene pointer-events-none relative w-full select-none"
-      // a sliver of empty sky above the highest cloud is left out of the layout
-      style={{ height: H - sky(sim) }}
-    >
-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="absolute bottom-0 left-0 block overflow-visible">
+    <main className="aot-scene" data-night={night}>
+      <Helmet><title>Beyond the Walls · Antonia Mugisa</title></Helmet>
+      <div className="aot-stage" ref={wrapRef}>
+      <svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none">
+        <Sky width={W} height={H}/>
         <defs>
           {/* nothing is drawn below the ground line */}
           <clipPath id="aot-above-ground">
             <rect x={-100} y={-H * 3} width={W + 200} height={H * 3 + g} />
           </clipPath>
         </defs>
+        <g transform={`translate(0 ${g}) scale(${k})`}>
+          <Landscape width={W/k} />
+          <Flock width={W/k} time={sim.time} />
+        </g>
         {sim.clouds.map((c) => (
-          <g key={c.id} transform={`translate(${c.x} ${c.y})`}>
+          <g key={c.id} opacity=".33" transform={`translate(${c.x} ${c.y}) scale(1 .48)`}>
             <Cloud w={c.w} puff={c.puff} />
           </g>
         ))}
@@ -184,8 +186,8 @@ const TitanStrip: React.FC = () => {
         <g clipPath="url(#aot-above-ground)">
         {sim.titans.map((t) => {
           const m = mirror(t);
-          const clickable = animated && t.state === 'walk';
-          const lit = clickable && (sim.hover === t.id || t.clicked);
+          const clickable = animated && t.state === 'walk' && !t.targeted && !t.clicked;
+          const lit = (clickable && sim.hover === t.id) || (t.clicked && t.state === 'walk');
           // as a titan topples, raise it by half its body depth so it ends up
           // lying on the ground rather than sinking through it
           const rest = 15 * t.s * t.sx * Math.sin((t.fall * Math.PI) / 180);
@@ -262,8 +264,8 @@ const TitanStrip: React.FC = () => {
               key={s.id}
               d={`M${s.x + s.m * r} ${s.y - r * 0.6} Q${s.x - s.m * r * 0.2} ${s.y + r * 0.4} ${s.x - s.m * r} ${s.y + r * 0.2}`}
               fill="none"
-              stroke="var(--aot-ink)"
-              strokeWidth={2.4 * (1 - q) + 0.4}
+              stroke="var(--shine)"
+              strokeWidth={3.6 * (1 - q) + 0.4}
               strokeLinecap="round"
               opacity={0.9 * (1 - q)}
             />
@@ -297,7 +299,7 @@ const TitanStrip: React.FC = () => {
                   x2={w.x}
                   y2={w.y}
                   stroke="var(--aot-ink)"
-                  strokeWidth={0.7}
+                  strokeWidth={1}
                   strokeOpacity={0.6}
                 />
               ))}
@@ -320,15 +322,47 @@ const TitanStrip: React.FC = () => {
                   r={18 * Math.max(k, 0.8)}
                   fill="transparent"
                   style={{ pointerEvents: 'all', cursor: 'pointer' }}
-                  onPointerDown={() => transform(sim, sc)}
+                  onClick={() => transform(sim, sc)}
                 />
               )}
             </g>
           );
         })}
       </svg>
-    </div>
+      <header className="aot-header">
+        <Link to={state?.from ?? '/'}><ArrowLeft size={17}/> Back</Link>
+        <Link to="/projects/beyond-the-walls">How I built this <ArrowUpRight size={16}/></Link>
+        <button onClick={() => setNight(!night)} aria-label={night ? 'Switch to sunset' : 'Switch to night'}>
+          {night ? <Sun size={19}/> : <Moon size={19}/>}
+        </button>
+      </header>
+      <div className="aot-title">
+        <div><Wings size={25}/> Attack on Titan <span/> Fan animation</div>
+        <h1>Beyond<br/>the Walls</h1>
+      </div>
+      </div>
+      <footer className="aot-controls">
+        <button className="aot-target" disabled={!available || paused}
+          onClick={() => available && targetTitan(sim, available.id)}>
+          <Crosshair size={18}/> <span>{paused ? 'Paused' : available ? 'Target a titan' : 'Scouting…'}</span>
+        </button>
+        <div className="aot-playback">
+          <button onClick={() => setPaused(!paused)} title={paused ? 'Play' : 'Pause'} aria-label={paused ? 'Play' : 'Pause'}>
+            {paused ? <Play size={17} fill="currentColor"/> : <Pause size={17} fill="currentColor"/>}
+          </button>
+          <button aria-pressed={slow} title="Slow motion" aria-label="Slow motion" onClick={() => setSlow(!slow)}>
+            {slow ? '0.35×' : '1×'}
+          </button>
+          <button aria-label="Restart scene" title="Restart scene" onClick={() => {simRef.current = createSim(W, H); redraw();}}>
+            <RotateCcw size={17}/>
+          </button>
+        </div>
+        <button className="aot-transform" disabled={paused || !eren} onClick={() => eren && transform(sim, eren)}>
+          <Zap size={16} fill="currentColor"/> {eren ? 'Transform' : 'Returning…'}
+        </button>
+      </footer>
+    </main>
   );
 };
 
-export default TitanStrip;
+export default BeyondTheWalls;

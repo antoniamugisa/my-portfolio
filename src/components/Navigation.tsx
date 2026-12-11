@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Briefcase, FolderOpen, BookOpen, Heart, Camera } from 'lucide-react';
+import { Wings } from './Wings';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 
 const routePrefetchers: Record<string, () => Promise<unknown>> = {
@@ -8,6 +9,7 @@ const routePrefetchers: Record<string, () => Promise<unknown>> = {
   '/projects': () => import('../pages/Projects'),
   '/blog': () => import('../pages/Blog'),
   '/interests': () => import('../pages/Interests'),
+  '/aot': () => import('../pages/BeyondTheWalls'),
   '/photos': () => import('../pages/Photos'),
 };
 
@@ -74,11 +76,20 @@ const Navigation = () => {
     }`;
 
   const iconClass = (active: boolean) =>
-    `flex items-center justify-center rounded-full p-2 transition-colors ${
+    `flex items-center justify-center rounded-full p-2 max-[355px]:p-1.5 transition-colors ${
       active
         ? 'bg-foreground text-background'
         : 'text-foreground/70 hover:text-foreground hover:bg-muted/60'
     }`;
+
+  const wings = (
+    <Link to="/aot" state={{ from: location.pathname }} aria-label="Beyond the Walls"
+      title="Beyond the Walls" onMouseEnter={() => prefetchRoute('/aot')}
+      onFocus={() => prefetchRoute('/aot')}
+      className="rounded-full p-1.5 text-foreground/75 transition-colors hover:bg-muted hover:text-foreground">
+      <Wings />
+    </Link>
+  );
 
   return (
     <>
@@ -105,6 +116,7 @@ const Navigation = () => {
             </Link>
           ))}
 
+          {wings}
           <div className="ml-1 flex items-center border-l border-border/50 pl-1">
             <ThemeToggle />
           </div>
@@ -112,7 +124,7 @@ const Navigation = () => {
       </nav>
 
       {/* Mobile centered pill navigation */}
-      <nav className={`md:hidden fixed top-5 left-1/2 z-50 w-[calc(100%-2.5rem)] max-w-md -translate-x-1/2 pt-safe ${hideClass}`}>
+      <nav className={`md:hidden fixed top-5 left-1/2 z-50 w-[calc(100%-1rem)] max-w-md -translate-x-1/2 pt-safe ${hideClass}`}>
         <div className="flex items-center justify-between gap-0.5 rounded-full border border-border/60 bg-background/80 px-1.5 py-1.5 shadow-sm backdrop-blur-md">
           <Link
             to="/"
@@ -140,6 +152,7 @@ const Navigation = () => {
             );
           })}
 
+          {wings}
           <div className="flex items-center border-l border-border/50 pl-0.5">
             <ThemeToggle />
           </div>
