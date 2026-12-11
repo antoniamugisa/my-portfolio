@@ -26,7 +26,10 @@ export const compassVisasProject: Project = {
   keyFeatures:
     'A client portal with a guided intake for personal details, employment, criteria and evidence, plus progress tracking. ' +
     'An employer portal that only shows a company what it needs to see of a client\'s case. Sales agreements that are ' +
-    'created, signed and paid for in the app, with Stripe and automatic reminders. An attorney queue with case assignment, ' +
+    'created, signed and paid for in the app with Stripe, in full or as three monthly card payments, with automatic reminders. ' +
+    'A refer-a-friend page in the client portal, with a gift card for each friend who becomes a paying client. ' +
+    'A monitor that reads the team mailbox and flags client emails still waiting on a reply after one business day. ' +
+    'An attorney queue with case assignment, ' +
     'comment threads and AI petition review. Automatically filled USCIS forms, including the I-129 and its supplements. ' +
     'And AI that drafts responses to Requests for Evidence from the facts in the case file.',
   architecture:
@@ -35,8 +38,8 @@ export const compassVisasProject: Project = {
     'and syncs.\n\n' +
     '3. Data. PostgreSQL on Supabase through Drizzle ORM, Supabase Auth, and private storage buckets served through ' +
     'signed URLs. Migrations deploy through GitHub Actions.\n\n' +
-    '4. Integrations. Stripe for payments, Resend for email, Google Drive for case folders, the firm\'s CRM for sales, ' +
-    'PostHog for analytics, and Claude and OpenAI for resume parsing, petition review and RFE drafting.',
+    '4. Integrations. Stripe for payments, Resend for email, Google Drive for case folders, the Gmail API for the team mailbox, Slack ' +
+    'for team alerts, the firm\'s CRM for sales, PostHog for analytics, and Claude and OpenAI for resume parsing, petition review and RFE drafting.',
   challenges:
     'Keeping sensitive data in the right hands. A case is seen by the client, their employer, sales staff and attorneys, ' +
     'and each should see something different. I built a firewall for the employer portal so a company only sees the parts ' +
