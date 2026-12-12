@@ -12,8 +12,6 @@ import { dalGazetteProject } from './dalGazette';
 import { bikeShareTorontoProject } from './bikeShareToronto';
 import { compassVisasProject } from './compassVisas';
 
-import { beyondTheWallsProject } from './beyondTheWalls';
-
 // Export the projects array
 export const projects: Project[] = [
   compassVisasProject,
@@ -21,7 +19,6 @@ export const projects: Project[] = [
   dalGazetteProject,
   anidojoProject,
   emotifProject,
-  beyondTheWallsProject,
 ];
 
 // Export project types for TypeScript

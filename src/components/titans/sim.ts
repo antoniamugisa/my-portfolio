@@ -3,7 +3,7 @@ import { titanAnatomy, type ScoutName, type TitanLook } from './anatomy';
 /**
  * The titan town's simulation: titans walking, scouts hopping between
  * perches and attacking, Eren's transformation, steam and dust. Pure data and
- * functions with no React, so the renderer can step it once per frame and draw it.
+ * functions with no React, so TitanStrip can step it once per frame and draw it.
  */
 
 const SCOUTS: ScoutName[] = ['mikasa', 'eren', 'armin'];
@@ -133,11 +133,8 @@ export interface Sim {
   scouts: Scout[];
   puffs: Puff[];
   slashes: Slash[];
-  nextAttack: number;
   nextSpawn: number;
   hover: number;
-  /** Who made the last automatic kill, so scouts take turns. */
-  lastAttacker: ScoutName | null;
   shifter: Shifter | null;
   bolts: Bolt[];
   /** When Eren swings back in as himself, and from which side. */
@@ -176,11 +173,16 @@ const bez = (a: Vec, c: Vec, b: Vec, t: number): Vec => ({
 const dist = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
 
 
-// Keep enough room for rooftops and two scouts even on portrait screens.
-export function sceneSize(width: number, height: number) {
-  const scale = Math.max(345 / width, 352 / height);
-  return { W: Math.round(width * scale), H: Math.round(height * scale) };
-}
+/**
+ * Empty sky at the top of the drawing, left out of the layout height. It's no
+ * more than the gap above the highest cloud, so nothing overlaps the content.
+ */
+export const sky = (sim: { k: number }) => (sim.k < 1 ? 14 : 22);
+
+const dims = (W: number) => {
+  const small = W < 640;
+  return { W, H: small ? 176 : 243, k: small ? 0.78 : 1.12 };
+};
 
 export const groundY = (sim: { H: number }) => sim.H;
 /** Art faces left; mirror it for titans walking right. */
@@ -195,8 +197,8 @@ export const titanPoint = (sim: Sim, t: Titan, p: Vec): Vec => ({
 });
 const nape = (sim: Sim, t: Titan) => titanPoint(sim, t, titanAnatomy(t.look).nape);
 
-const titanCount = (W: number) => (W < 540 ? 2 : W < 950 ? 3 : 4);
-
+const titanCount = (W: number) => (W < 640 ? 1 : W < 1100 ? 2 : 3);
+const scoutCount = (W: number) => (W < 900 ? 1 : 2);
 
 function seeded(seed: number) {
   return () => {
@@ -252,7 +254,7 @@ function buildScene(W: number, H: number, k: number): Prop[] {
       });
       x += w;
     }
-    x += (W < 420 ? 22 + r() * 12 : W < 560 ? 46 + r() * 28 : 65 + r() * 50) * k;
+    x += (80 + r() * 90) * k;
     i++;
   }
   return props;
@@ -293,14 +295,14 @@ function rooftops(W: number, H: number, k: number, seed: number, low: boolean) {
   return parts.join(' ');
 }
 
-function makeTitan(sim: Sim, x?: number, initialKind?: TitanLook['kind']): Titan {
+function makeTitan(sim: Sim, x?: number): Titan {
   const d: -1 | 1 = Math.random() < 0.5 ? -1 : 1;
   const roll = Math.random();
-  const kind = initialKind ?? (roll < 0.45 ? 'lanky' : roll < 0.75 ? 'brute' : 'grinner');
+  const kind: TitanLook['kind'] = roll < 0.45 ? 'lanky' : roll < 0.75 ? 'brute' : 'grinner';
   const s = rand(0.9, 1.22) * sim.k * (kind === 'grinner' ? 0.95 : 1);
   return {
     id: ++uid,
-    x: x ?? (d === -1 ? sim.W + 22 * s : -22 * s),
+    x: x ?? (d === -1 ? sim.W + 70 * s : -70 * s),
     dir: d,
     speed: rand(17, 26) * sim.k,
     s,
@@ -344,7 +346,7 @@ function makeScout(who: ScoutName, pos: Vec, perch: number): Scout {
     face: 1,
     wires: [],
     puffClock: 0,
-    rest: rand(1, 3),
+    rest: rand(3, 7),
     land: 0,
     capeLag: 0,
     capeVel: 0,
@@ -353,8 +355,8 @@ function makeScout(who: ScoutName, pos: Vec, perch: number): Scout {
   };
 }
 
-export function createSim(W: number, H: number): Sim {
-  const k = W < 420 ? 1.24 : 1.12;
+export function createSim(width: number): Sim {
+  const { W, H, k } = dims(width);
   const props = buildScene(W, H, k);
   const sim: Sim = {
     W,
@@ -368,10 +370,8 @@ export function createSim(W: number, H: number): Sim {
     scouts: [],
     puffs: [],
     slashes: [],
-    nextAttack: 3,
     nextSpawn: 0,
     hover: 0,
-    lastAttacker: null,
     shifter: null,
     bolts: [],
     erenBack: -1,
@@ -379,17 +379,12 @@ export function createSim(W: number, H: number): Sim {
     time: 0,
   };
   const n = titanCount(W);
-  const kinds = shuffled<TitanLook['kind']>(['grinner', 'brute', 'lanky']);
-  for (let i = 0; i < n; i++) {
-    const t = makeTitan(sim, (W * (i + 0.55)) / n + rand(-15, 15), kinds[i]);
-    t.dir = t.x < W / 2 ? 1 : -1;
-    sim.titans.push(t);
-  }
+  for (let i = 0; i < n; i++) sim.titans.push(makeTitan(sim, (W * (i + 0.5)) / n + rand(-40, 40)));
 
   // start each scout on the house nearest its share of the screen
   const houses = props.map((p, i) => (p.kind === 'house' ? i : -1)).filter((i) => i >= 0);
-  const who: ScoutName[] = ['eren', ...shuffled(SCOUTS.filter(w => w !== 'eren'))];
-  const m = Math.min(3, houses.length);
+  const who = shuffled(SCOUTS);
+  const m = scoutCount(W);
   const used = new Set<number>();
   for (let i = 0; i < m; i++) {
     const want = (W * (i + 0.5)) / m;
@@ -466,7 +461,6 @@ function swingTo(sim: Sim, sc: Scout, perch: number, offTo?: Vec, crouch = true)
 
 function attack(sim: Sim, sc: Scout, t: Titan) {
   t.targeted = true;
-  sc.titanId = t.id;
   launch(sc, () => {
     const n = nape(sim, t);
     const { dur } = swingCurve(sim, sc.pos, n);
@@ -481,22 +475,11 @@ function nearestPerch(sim: Sim, sc: Scout, kind?: Prop['kind']): number {
   return pool.sort((a, b) => dist(sim.props[a].perch, sc.pos) - dist(sim.props[b].perch, sc.pos))[0] ?? 0;
 }
 
-function pickTitan(sim: Sim, sc: Scout, clickedOnly: boolean): Titan | undefined {
-  return sim.titans
-    .filter((t) => {
-      if (t.state !== 'walk' || t.targeted) return false;
-      if (clickedOnly && !t.clicked) return false;
-      const n = nape(sim, t);
-      if (clickedOnly) return n.x > -30 && n.x < sim.W + 30;
-      if (n.x < 10 || n.x > sim.W - 10) return false;
-      return Math.abs(n.x - sc.pos.x) < 480 * sim.k;
-    })
-    .sort((a, b) => dist(nape(sim, a), sc.pos) - dist(nape(sim, b), sc.pos))[0];
-}
-
-/** What a perched scout does once it has rested. */
+/** Only a visitor can mark a target. Otherwise scouts patrol the rooftops. */
 function decide(sim: Sim, sc: Scout) {
-  const clicked = pickTitan(sim, sc, true);
+  const clicked = sim.titans
+    .filter(t => t.clicked && !t.targeted && t.state === 'walk')
+    .sort((a, b) => dist(nape(sim, a), sc.pos) - dist(nape(sim, b), sc.pos))[0];
   if (clicked) return attack(sim, sc, clicked);
 
   if (sc.afterKill) {
@@ -509,17 +492,6 @@ function decide(sim: Sim, sc: Scout) {
     if (pick !== undefined) return swingTo(sim, sc, pick);
   }
 
-  // take turns, unless the other scout can't find a titan for a while
-  const myTurn = sim.scouts.length < 2 || sim.lastAttacker !== sc.who || sim.time > sim.nextAttack + 4;
-  if (sim.time >= sim.nextAttack && myTurn) {
-    const t = pickTitan(sim, sc, false);
-    if (t) {
-      sim.nextAttack = sim.time + rand(5, 9);
-      sim.lastAttacker = sc.who;
-      return attack(sim, sc, t);
-    }
-  }
-
   // otherwise hop to another perch nearby, back and forth across town
   const options = freePerches(sim, sc).filter((i) => {
     if (i === sc.perch) return false;
@@ -527,14 +499,14 @@ function decide(sim: Sim, sc: Scout) {
     return d > 90 * sim.k && d < 420 * sim.k;
   });
   if (options.length) return swingTo(sim, sc, options[Math.floor(Math.random() * options.length)]);
-  sc.rest = rand(1, 2);
+  sc.rest = rand(5, 9);
 }
 
 /** After a kill: usually the nearest tree, but sometimes swing off and let someone else take over. */
 function afterSlash(sim: Sim, sc: Scout) {
   sc.kills++;
   const benched = SCOUTS.filter((w) => !sim.scouts.some((s) => s.who === w));
-  if (sc.who !== 'eren' && sc.kills >= 2 && benched.length && Math.random() < 0.55) {
+  if (sc.kills >= 2 && benched.length && Math.random() < 0.55) {
     const left = sc.pos.x < sim.W / 2;
     const off = { x: left ? -40 * sim.k : sim.W + 40 * sim.k, y: rand(20, 60) * sim.k };
     return swingTo(sim, sc, -1, off, false);
@@ -566,19 +538,15 @@ export const SHIFTER_SCALE = 1.15;
 /** A jagged bolt from above the scene down to the ground at x. */
 function bolt(sim: Sim, x: number): Bolt {
   const g = groundY(sim);
-  const top = 0;
+  // starts at the top of the scene so it never crosses the page content
+  const top = sky(sim);
   let d = `M${x + rand(-20, 20)} ${top}`;
   for (let y = top + 24; y < g; y += rand(16, 28)) d += ` L${x + rand(-12, 12)} ${y}`;
   return { id: ++uid, d: `${d} L${x} ${g}`, t: 0 };
 }
 
-/** Clicking Eren: lightning strikes, he becomes the Attack Titan and runs off. */
-export function transform(sim: Sim, sc: Scout) {
-  if (sc.who !== 'eren' || sc.state === 'away' || sim.shifter) return;
-  if (sc.state === 'launch' || sc.state === 'approach' || sc.state === 'slash') {
-    const t = sim.titans.find((x) => x.id === sc.titanId);
-    if (t) t.targeted = false;
-  }
+/** Eren transforms after completing a visitor-requested attack. */
+function transform(sim: Sim, sc: Scout) {
   const g = groundY(sim);
   const x = clamp(sc.pos.x, 30 * sim.k, sim.W - 30 * sim.k);
   sim.bolts.push(bolt(sim, x), bolt(sim, x));
@@ -598,8 +566,7 @@ export function transform(sim: Sim, sc: Scout) {
   for (const p of sim.props) if (Math.abs(p.perch.x - x) < 90 * sim.k) p.shake = 0.5;
   sc.state = 'away';
   sc.wires = [];
-  // the titan faces, and runs off, whichever way Eren was facing when clicked
-  // (toward the titan he was watching, or the way he was swinging)
+  // Continue in the direction of the approach.
   sim.shifter = { x, dir: sc.face, stage: 'rise', t: 0, run: 0 };
 }
 
@@ -701,8 +668,11 @@ export function step(sim: Sim, dt: number) {
   for (const t of sim.titans) {
     t.t += dt;
     if (t.state === 'walk') {
-      t.x += t.speed * t.dir * dt;
-      t.phase += (dt * t.speed * 0.13) / t.s;
+      // Keep a selected target in reach until a scout arrives.
+      if (!t.clicked) {
+        t.x += t.speed * t.dir * dt;
+        t.phase += (dt * t.speed * 0.13) / t.s;
+      }
     } else if (t.state === 'fall') {
       const p = Math.min(1, t.t / FALL);
       t.fall = 88 * p * p;
@@ -719,7 +689,7 @@ export function step(sim: Sim, dt: number) {
   sim.titans = sim.titans.filter((t) => {
     if (t.state === 'down' && t.t >= DOWN) return false;
     if (t.state === 'walk') {
-      const margin = 28 * t.s * t.sx;
+      const margin = 90 * t.s * t.sx;
       if ((t.dir === -1 && t.x < -margin) || (t.dir === 1 && t.x > sim.W + margin)) return false;
     }
     return true;
@@ -784,7 +754,7 @@ export function step(sim: Sim, dt: number) {
         // the cape keeps going for a moment after the scout stops
         sc.capeVel += 320;
         const waiting = sim.titans.some((t) => t.clicked && !t.targeted);
-        sc.rest = waiting ? 0.15 : sc.afterKill ? rand(0.7, 1.3) : rand(2.5, 5.5);
+        sc.rest = waiting ? 0.15 : sc.afterKill ? rand(0.7, 1.3) : rand(7, 13);
       }
     } else if (sc.state === 'approach') {
       const t = sim.titans.find((x) => x.id === sc.titanId);
@@ -825,7 +795,8 @@ export function step(sim: Sim, dt: number) {
           t.clicked = false;
         }
         sc.spin = 0;
-        afterSlash(sim, sc);
+        if (t && sc.who === 'eren') transform(sim, sc);
+        else afterSlash(sim, sc);
       }
     }
 
@@ -882,7 +853,7 @@ export function step(sim: Sim, dt: number) {
 /** Clicking a titan marks it, and the nearest perched scout goes for it at once. */
 export function targetTitan(sim: Sim, id: number) {
   const t = sim.titans.find((x) => x.id === id);
-  if (!t || t.state !== 'walk' || t.clicked || t.targeted) return;
+  if (!t || t.state !== 'walk' || t.clicked) return;
   t.clicked = true;
   // busy scouts pick it up when they next land
   const perched = sim.scouts

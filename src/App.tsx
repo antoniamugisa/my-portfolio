@@ -9,10 +9,10 @@ import Navigation from "./components/Navigation";
 import VersionMark from "./components/VersionMark";
 import Index from "./pages/Index";
 import Preloader from "./components/Preloader";
+import TitanStrip from "./components/titans/TitanStrip";
 import ReactGA from 'react-ga4';
 import { HelmetProvider } from 'react-helmet-async';
 
-const BeyondTheWalls = lazy(() => import("./pages/BeyondTheWalls"));
 const Blog = lazy(() => import("./pages/Blog"));
 const BlogPost = lazy(() => import("./pages/BlogPost"));
 const Projects = lazy(() => import("./pages/Projects"));
@@ -64,7 +64,7 @@ function CachedPage({
         aria-hidden={!active}
         style={
           active
-            ? undefined
+            ? { flex: 1, minHeight: 0 }
             : {
                 position: 'fixed',
                 inset: 0,
@@ -115,7 +115,7 @@ const PersistentPages = () => {
 
   const show = (key: CacheKey) => mounted[key] || activeKey === key;
 
-  const isDetailRoute = pathname === '/aot' ||
+  const isDetailRoute =
     pathname.startsWith('/blog/') ||
     (pathname.startsWith('/projects/') && pathname !== '/projects');
 
@@ -158,7 +158,6 @@ const PersistentPages = () => {
       {isDetailRoute || pathname === '/projects/bike-share-toronto/map' ? (
         <Suspense fallback={null}>
           <Routes>
-            <Route path="/aot" element={<BeyondTheWalls />} />
             <Route path="/blog/:id" element={<BlogPost />} />
             <Route
               path="/projects/bike-share-toronto/map"
@@ -213,12 +212,15 @@ const AppContent = () => {
       <Toaster />
       <Sonner />
       {isLoading && <Preloader />}
-      <div className={`flex min-h-screen flex-col supports-[min-height:100svh]:min-h-svh bg-background text-foreground transition-opacity duration-300 ${
+      <div className={`flex flex-col ${location.pathname === '/photos' ? 'h-dvh' : 'min-h-svh'} bg-background text-foreground transition-opacity duration-300 ${
         isLoading ? 'opacity-0' : 'opacity-100'
       }`}>
-        {location.pathname !== '/aot' && <><Navigation /><VersionMark /></>}
+        <Navigation />
+        <VersionMark />
         <PersistentPages />
-        {location.pathname !== '/aot' && !location.pathname.startsWith('/photos') && <div className="h-12 shrink-0" />}
+        <div className={location.pathname === '/photos' ? 'shrink-0' : 'mt-auto pt-12 md:pt-11'}>
+          <TitanStrip />
+        </div>
       </div>
     </>
   );

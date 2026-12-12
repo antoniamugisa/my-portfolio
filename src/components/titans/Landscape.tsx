@@ -17,6 +17,10 @@ export const Landscape = memo(function Landscape({ width }: { width: number }) {
   return (
     <>
       <defs>
+        <linearGradient id="town-haze" x2="0" y2="1">
+          <stop stopColor="var(--ridge)" stopOpacity="0"/>
+          <stop offset="1" stopColor="var(--ridge)" stopOpacity=".65"/>
+        </linearGradient>
         <pattern id="ridge" width="590" height="150" patternUnits="userSpaceOnUse" y="-150">
           <path fill="var(--ridge)" opacity=".44" d="M0 51L48 33 61 37 104 15 117 22 124 21 179 47 204 41 222 45 266 23 300 38 310 36 369 65 448 22 468 28 500 12 548 41 560 36 590 51V150H0Z"/>
           <path fill="var(--ridge)" opacity=".66" d="M0 66L62 45 79 48 111 35 145 56 169 51 225 72 299 43 319 50 346 42 411 60 468 41 501 48 532 35 590 66V150H0Z"/>
@@ -28,6 +32,8 @@ export const Landscape = memo(function Landscape({ width }: { width: number }) {
           <path d="M0 0H76M3 16V70M9 39Q10 19 32 15" fill="none" stroke="var(--shine)" strokeWidth="2"/>
         </pattern>
       </defs>
+      <rect width={width} y="-200" height="200" fill="url(#town-haze)"/>
+      <circle cx={width*.69} cy="-121" r="32" fill="var(--sun)"/>
       <rect width={width} y="-150" height="150" fill="url(#ridge)"/>
       <rect width={width} y="-75" height="75" fill="url(#rampart)"/>
       {Array.from({length: Math.ceil(width/456)}, (_, i) =>
