@@ -5,8 +5,7 @@ export type { ScoutName, TitanLook } from './anatomy';
 
 /**
  * Original ink-style figures for the titan town. Every colour is a CSS
- * variable set on the strip (see TitanStrip), mixed from the site's
- * foreground and background, so the whole scene follows light/dark mode.
+ * variable from titans.css so the scene can switch between sunset and night.
  * Shapes are solid fills with a thin ink outline, like a manga panel.
  */
 
@@ -64,23 +63,6 @@ type Pt = { x: number; y: number };
 const D2R = Math.PI / 180;
 const n2 = (v: number) => Math.round(v * 100) / 100;
 
-/** A tapered capsule from `a` (half-width `ra`) to `b` (half-width `rb`), with rounded ends. */
-const capsule = (a: Pt, b: Pt, ra: number, rb: number) => {
-  const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-  const ux = (b.x - a.x) / len;
-  const uy = (b.y - a.y) / len;
-  const [nx, ny] = [-uy, ux];
-  const k = 1.8; // quadratic cap control distance, in half-widths: close to a semicircle
-  return [
-    `M${n2(a.x + nx * ra)} ${n2(a.y + ny * ra)}`,
-    `L${n2(b.x + nx * rb)} ${n2(b.y + ny * rb)}`,
-    `Q${n2(b.x + ux * rb * k)} ${n2(b.y + uy * rb * k)} ${n2(b.x - nx * rb)} ${n2(b.y - ny * rb)}`,
-    `L${n2(a.x - nx * ra)} ${n2(a.y - ny * ra)}`,
-    `Q${n2(a.x - ux * ra * k)} ${n2(a.y - uy * ra * k)} ${n2(a.x + nx * ra)} ${n2(a.y + ny * ra)}`,
-    'Z',
-  ].join(' ');
-};
-
 /**
  * Where a two-part limb's joint and end land. `a` is the upper part's angle
  * from straight down (positive swings toward -x, the way the figures face);
@@ -92,10 +74,7 @@ const joint = (root: Pt, a: number, bend: number, l1: number, l2: number) => {
   return { mid, end, lower: a - bend };
 };
 
-/**
- * A jointed, tapered limb: the lower part is drawn first so the upper part's
- * rounded end sits over it and reads as the knee or elbow.
- */
+/** Draw both contours before the fills so the joint has no circular seam. */
 const Limb: React.FC<{
   root: Pt;
   a: number;
@@ -109,32 +88,49 @@ const Limb: React.FC<{
   end?: (j: ReturnType<typeof joint>) => React.ReactNode;
 }> = ({ root, a, bend, l1, l2, r, fill, stroke, end }) => {
   const j = joint(root, a, bend, l1, l2);
+  const [top, mid, tip] = r;
+  const upper = `M${-top} 0 C${-top} ${-top*1.35} ${top} ${-top*1.35} ${top} 0
+    Q${top*1.18} ${l1*.35} ${mid} ${l1} q${-mid} ${mid*1.65} ${-mid*2} 0
+    C${-mid} ${l1*.7} ${-top*1.35} ${l1*.5} ${-top} 0Z`;
+  const lower = `M${-mid} 0 q${mid} ${-mid*1.7} ${mid*2} 0
+    C${mid*1.65} ${l2*.35} ${tip*.8} ${l2*.62} ${tip} ${l2}
+    q${-tip} ${tip} ${-tip*2} 0 Q${-mid*1.12} ${l2*.34} ${-mid} 0Z`;
+  const up = `translate(${root.x} ${root.y}) rotate(${a})`;
+  const down = `translate(${n2(j.mid.x)} ${n2(j.mid.y)}) rotate(${j.lower})`;
   return (
-    <g>
-      <path d={capsule(j.mid, j.end, r[1] * 0.92, r[2])} fill={fill} {...line(stroke)} />
+    <g fill={fill}>
+      <g {...line(stroke, 1.7)}>
+        <path d={upper} transform={up} />
+        <path d={lower} transform={down} />
+      </g>
+      <g transform={down}>
+        <path d={lower} />
+        <path fill={stroke} opacity=".4" d={`M${mid} 0 C${mid*1.65} ${l2*.35} ${tip*.8} ${l2*.62} ${tip} ${l2} H0 Q${mid} ${l2*.36} ${-mid*.5} 2Z`} />
+      </g>
+      <g transform={up}>
+        <path d={upper} />
+        <path fill={stroke} opacity=".38" d={`M${top} 0 Q${top*1.18} ${l1*.35} ${mid} ${l1} L${-mid*.6} ${l1} Q${top*.65} ${l1*.8} 0 ${l1*.45} Q${top*.8} ${l1*.3} ${top} 0`} />
+        <path fill={C.bg} opacity=".44" d={`M${-top*.9} 2 Q${-top} ${-top} ${top*.55} ${-top*.65} Q${-top*.6} ${-top*.45} ${-top*.72} ${l1*.34}Z`} />
+      </g>
       {end?.(j)}
-      <path d={capsule(root, j.mid, r[0], r[1])} fill={fill} {...line(stroke)} />
     </g>
   );
 };
 
-/** A flat foot pointing forward (-x) from the ankle. */
 const footAt = (ankle: Pt, size: number, fill: string, stroke: string) => (
-  <path
-    d={capsule({ x: ankle.x + size * 0.2, y: ankle.y + size * 0.2 }, { x: ankle.x - size * 1.9, y: ankle.y + size * 0.55 }, size * 0.75, size * 0.55)}
-    fill={fill}
-    {...line(stroke)}
-  />
+  <g transform={`translate(${n2(ankle.x)} ${n2(ankle.y)}) scale(${size / 4})`}>
+    <path d="M-2.7 -2 Q-4 0 -10 1 Q-13 2 -12 4 H-6 L-2 3 L1 4 Q5 4 2.8 -2" fill={fill} {...line(stroke)} />
+    <path d="M-10 3 L-2 1 L2 -1 L3 3 L-2 2.5 L-6 3.6Z" fill={stroke} opacity=".5"/>
+  </g>
 );
 
 /* ------------------------------------------------------------------ titans */
 
 const TORSO: Record<TitanLook['kind'], string> = {
   lanky:
-    'M-8 -45 C-13 -52 -12 -62 -10 -70 C-9 -75 -9 -79 -6 -83 L-4.5 -90 L4.5 -90 L6 -85 C10 -83 13 -78 13 -70 C13 -60 11 -52 8 -45 Z',
-  brute:
-    'M-10 -45 C-15 -52 -16 -62 -15 -71 C-14 -77 -11 -81 -6 -83 L-4 -87 L4 -87 L7 -84 C13 -83 17 -78 16 -69 C15 -59 12 -51 9 -45 Z',
-  grinner: 'M-7 -45 C-12 -51 -12 -61 -9 -67 C-7 -71 -5 -74 -3 -76 L4 -76 C8 -73 12 -68 11 -60 C11 -53 9 -48 7 -45 Z',
+    'M-7 -44 Q-10 -47 -8 -56 L-11 -68 Q-14 -75 -8 -81 L-5 -90 H4 Q5 -85 10 -82 Q16 -75 9 -60 L8 -46 Q3 -40 -7 -44Z',
+  brute: 'M-10 -44 L-12 -61 Q-22 -72 -16 -80 L-6 -84 L-5 -88 H5 L9 -84 Q23 -82 17 -68 L10 -52 L11 -45 Q4 -39 -10 -44Z',
+  grinner: 'M-8 -43 Q-21 -50 -10 -65 L-4 -76 H5 Q16 -69 10 -53 L8 -44 Q0 -40 -8 -43Z',
 };
 
 const TORSO_DETAIL: Record<TitanLook['kind'], string> = {
@@ -149,60 +145,47 @@ const TORSO_DETAIL: Record<TitanLook['kind'], string> = {
 /** The head, centred on (0,0), facing left. */
 const TitanHead: React.FC<{ look: TitanLook }> = ({ look }) => {
   const grin = look.kind === 'grinner';
+  const brute = look.kind === 'brute';
+  const hair = brute ? C.ink : C.titanLine;
   return (
-    <g>
-      {look.hair === 2 && (
-        <path
-          d="M-9 -8 C-6 -17 7 -18 12 -9 C15 -2 15 9 13 19 L9 17 L10 7 L7 -4 L-3 -8 Z"
-          fill={C.titanDetail}
-          {...line(C.titanLine)}
-        />
+    <g strokeLinejoin="round">
+      {look.hair === 2 && <path fill={hair} d="M-9 -7 C-6 -18 12 -18 13 -5 Q14 12 18 18 L12 14 L13 21 L6 15 L4 -5Z"/>}
+      <path fill={C.titan} {...line(C.titanLine, W.feature)} d={
+        grin ? 'M-12 -2 C-15 -16 9 -19 12 -5 Q16 9 1 13 Q-11 15 -13 5 L-15 2Z'
+        : brute ? 'M-11 -3 L-9 -10 Q-1 -17 9 -10 L12 -2 L8 8 L-1 13 L-11 12 L-12 5 L-14 3Z'
+        : 'M-10 -4 C-10 -17 10 -16 11 -4 Q13 5 4 9 L-4 14 L-10 13 L-11 6 L-14 4 L-10 0Z'
+      }/>
+      <path fill={C.titanFar} d="M-9 -6 Q3 -11 5 -3 L1 2 L-6 3 L1 7 L-6 12 Q10 10 11 -2 Q9 -16 -9 -6"/>
+      <path fill={C.bg} opacity=".55" d="M-10 -6 Q-7 -14 3 -12 Q-4 -11 -6 -7Z M-10 0 L-13 3 L-10 2Z"/>
+      <path fill={C.titanLine} d={brute ? 'M-12 -6 L-1 -3 L-5 1 L-11 0Z' : 'M-11 -4 Q-6 -10 0 -3 L-2 1 L-9 1Z'}/>
+      <g transform={brute ? 'translate(0 -1) rotate(14 -7 -1)' : undefined}>
+        <ellipse cx="-6.7" cy="-2.1" rx="3.25" ry={brute ? 1.25 : grin ? 3 : 2.15} fill={C.bg}/>
+        <circle cx="-8" cy="-2" r={grin ? .8 : 1.12} fill={C.ink}/>
+      </g>
+      <path d="M-12 3 L-9 2.5 M-4 1 L1 -1 M-4 2 L0 1" fill="none" {...line(C.titanDetail,.8)}/>
+      <path fill={C.bg} {...line(C.titanLine, W.feature)} d={
+        grin ? 'M-13 4 Q-4 8 6 2 C2 12 -10 14 -13 4Z'
+        : brute ? 'M-12 6 L-7 4 L1 7 L-2 9 L-12 8Z'
+        : 'M-11 5 Q-6 7 2 4 L-3 9 L-10 10Z'
+      }/>
+      <path d={grin ? 'M-11 7 Q-5 10 3 6 M-9 6V9 M-6 6V10 M-3 6V10 M0 5V9 M3 4V7'
+        : brute ? 'M-9 5V8 M-6 5V8 M-3 6V8'
+        : 'M-9 6V10 M-6 6V9 M-3 6V9'} fill="none" {...line(C.titanLine,.65)}/>
+      {look.hair !== 0 && (
+        <g fill={hair}>
+          <path d={look.hair === 1
+            ? 'M-13 -5 L-11 -12 L-7 -11 L-8 -16 L-2 -14 L4 -17 L4 -14 L13 -12 L11 -9 L15 -4 L12 -4 L12 5 L6 1 L2 -5 L0 -2 L-3 -9 L-5 -6 L-6 -10Z'
+            : 'M-14 1 Q-13 -16 0 -15 Q13 -15 13 0 L6 5 L2 -6 L3 2 Q-4 -3 -5 -10 L-8 -5 L-8 -9Z'}/>
+          <path fill={C.titanFar} opacity=".7" d="M-9 -10 L-4 -13 L-5 -11 L2 -13 L-2 -10 L-3 -12Z"/>
+        </g>
       )}
-      <ellipse cx={6} cy={1} rx={2.6} ry={3.6} fill={C.titan} {...line(C.titanLine)} />
-      {/* skull, long jaw and a nose bump on the facing side */}
-      <path
-        d={
-          grin
-            ? 'M-12 -1 C-13 -10 -6 -14 1 -13.4 C8 -12.6 12 -7 11.4 1 C11 8 7 12.4 0 12.6 C-6 12.6 -11 10 -12.6 5 L-14.2 2.4 Z'
-            : 'M-10.4 -2 C-11.4 -10 -6 -13.6 1 -13 C7.6 -12.4 11.4 -6.6 10.6 1 C10 8 6.4 13 0.6 13.4 C-4.6 13.6 -8.4 11 -10 6.4 L-12.6 3 L-10.6 1 Z'
-        }
-        fill={C.titan}
-        {...line(C.titanLine)}
-      />
-      {/* deep-set eye under a heavy brow */}
-      <path d="M-10 -5.4 Q-6.6 -7 -3 -5" fill="none" {...line(C.titanLine, W.feature)} />
-      <ellipse cx={-6.4} cy={-2.6} rx={2.6} ry={1.9} fill={C.bg} {...line(C.titanLine, W.detail)} />
-      <circle cx={-7} cy={-2.6} r={0.95} fill={C.titanLine} />
-      {/* the grin: lips pulled back over rows of teeth */}
-      <path
-        d={grin ? 'M-13.4 3 Q-3 10.6 7.6 4.4 Q-2 13.4 -13 6.4 Z' : 'M-11.6 4.4 Q-4.6 8.6 3 5.6 Q-4 11.4 -11.2 6.8 Z'}
-        fill={C.bg}
-        {...line(C.titanLine)}
-      />
-      <path
-        d={
-          grin
-            ? 'M-10.6 5.2 L-10.4 8 M-7.6 6.4 L-7.4 9.6 M-4.4 7.2 L-4.2 10.2 M-1.2 7.4 L-1 10 M2 6.8 L2.2 9.2 M5 5.4 L5 7.4'
-            : 'M-9 5.8 L-8.8 7.8 M-6.6 6.6 L-6.4 8.8 M-4 7 L-3.8 9 M-1.4 6.8 L-1.2 8.6 M1 6.2 L1.2 7.6'
-        }
-        fill="none"
-        {...line(C.titanLine, W.detail)}
-      />
-      {/* cheek crease */}
-      <path d="M-4 1.2 Q-1.4 3.6 -2 6.4" fill="none" {...line(C.titanDetail, W.detail)} />
-      {look.hair === 1 && (
-        <path
-          d="M-10 -5 C-9.4 -14 0 -16.4 8 -12.4 C12 -10 13.4 -4 12.4 2.4 L9.6 -1.6 L8.8 3.6 L5.6 -3.4 L3.4 0 L1.4 -6.4 L-2.6 -4.4 L-4.6 -9.4 L-7.4 -5 Z"
-          fill={C.titanDetail}
-          {...line(C.titanLine)}
-        />
-      )}
+      <path fill={C.titan} {...line(C.titanLine,.8)} d="M5 0 Q10 -6 10 -1 Q9 4 6 4 M6 1 L8 -1"/>
     </g>
   );
 };
 
 /** Limb thickness per titan kind: brutes are heavy-limbed, lanky ones stringy. */
-const BUILD: Record<TitanLook['kind'], number> = { lanky: 0.9, brute: 1.25, grinner: 1 };
+const BUILD: Record<TitanLook['kind'], number> = { lanky: 0.8, brute: 1.45, grinner: 1 };
 
 /**
  * A titan facing left, feet at (0,0), roughly 105 units tall. `phase` is the
@@ -246,7 +229,7 @@ export const TitanFigure: React.FC<{ look: TitanLook; phase: number; stride: num
     const lagged = p - 0.45;
     return (
       <Limb
-        root={{ x: far ? 3 : 0.5, y: shoulderY }}
+        root={{ x: far ? -5 : 4, y: shoulderY }}
         a={-Math.sin(lagged) * 16 * stride + (far ? 5 : 2)}
         bend={-(9 + 16 * Math.max(0, -Math.sin(lagged)) * stride)}
         l1={armLen * 0.47}
@@ -256,17 +239,10 @@ export const TitanFigure: React.FC<{ look: TitanLook; phase: number; stride: num
         stroke={C.titanLine}
         end={(j) => (
           <g transform={`translate(${n2(j.end.x)} ${n2(j.end.y)}) rotate(${n2(-j.lower)})`}>
-            {/* a big, slack hand with the fingers hanging */}
-            <path
-              d={`M${-3.2 * b} -1 C${-3.6 * b} ${3 * b} ${-2 * b} ${5.6 * b} 0 ${5.8 * b} C${2.2 * b} ${5.6 * b} ${3.4 * b} ${3 * b} ${3 * b} -1 Z`}
-              fill={fill}
-              {...line(C.titanLine)}
-            />
-            <path
-              d={`M${-1.2 * b} ${2.4 * b} L${-1.1 * b} ${4.6 * b} M${0.6 * b} ${2.6 * b} L${0.7 * b} ${4.8 * b}`}
-              fill="none"
-              {...line(C.titanLine, W.detail)}
-            />
+            <g transform={`scale(${b})`}>
+              <path d="M-2.4 -1 L-4 2 L-4 5 L-2 4 L-1 8 L1 9 L3 6 L2.4 -1" fill={fill} {...line(C.titanLine)}/>
+              <path d="M-2 4 L0 7 M0 4 L2 7" {...line(C.titanDetail, .75)}/>
+            </g>
           </g>
         )}
       />
@@ -280,6 +256,7 @@ export const TitanFigure: React.FC<{ look: TitanLook; phase: number; stride: num
       {leg(phase + Math.PI, true)}
       {arm(phase, true)}
       <path d={TORSO[look.kind]} fill={C.titan} {...line(C.titanLine)} />
+      <path fill={C.titanFar} d={`M-5 ${shoulderY-6} L5 ${shoulderY-7} Q${16*b} ${shoulderY} 7 -53 L8 -45 L-6 -45 L2 -54 L-4 -58 L2 -58 L-4 -63 L4 -63Z`} />
       <path d={TORSO_DETAIL[look.kind]} fill="none" {...line(C.titanDetail, W.detail)} />
       <g transform={`translate(-3 ${headY}) rotate(${n2(nod)} 3 ${10 * hs}) scale(${hs})`}>
         <TitanHead look={look} />
@@ -300,7 +277,7 @@ export const TitanFigure: React.FC<{ look: TitanLook; phase: number; stride: num
  */
 export const AttackTitanFigure: React.FC<{ run: number; stride: number }> = ({ run, stride }) => {
   const hip = { x: 0, y: -52 };
-  const shoulder = { x: 1, y: -90 };
+  const shoulder = { x: 4, y: -87 };
   const sw = Math.sin(run) * 38 * stride;
   const legBend = (p: number) => (12 + 70 * Math.max(0, Math.sin(p))) * stride + 4;
   const bob = Math.abs(Math.cos(run)) * 3 * stride;
@@ -325,15 +302,20 @@ export const AttackTitanFigure: React.FC<{ run: number; stride: number }> = ({ r
     const fill = far ? C.shifterFar : C.shifter;
     return (
       <Limb
-        root={{ x: shoulder.x + (far ? 3 : 0), y: shoulder.y }}
+        root={{ x: shoulder.x + (far ? -10 : 0), y: shoulder.y }}
         a={a}
         bend={-(30 + 60 * stride)}
         l1={22}
         l2={21}
-        r={[4.4, 3.4, 2.7]}
+        r={[5.6, 3.5, 2.7]}
         fill={fill}
         stroke={C.shifterLine}
-        end={(j) => <circle cx={n2(j.end.x)} cy={n2(j.end.y)} r={4.6} fill={fill} {...line(C.shifterLine)} />}
+        end={({end, lower}) => (
+          <g transform={`translate(${n2(end.x)} ${n2(end.y)}) rotate(${-lower})`}>
+            <path d="M-3 -1 L-5 2 L-4 6 L1 8 L4 5 L3 0Z" {...line(C.shifterLine)} />
+            <path d="M-4 2 L0 3 L1 5 L-2 4 M-1 5 L-2 7 M1 5 V7" fill="none" {...line(C.shifterLine,.85)}/>
+          </g>
+        )}
       />
     );
   };
@@ -354,10 +336,12 @@ export const AttackTitanFigure: React.FC<{ run: number; stride: number }> = ({ r
       </g>
       {/* lean, fit torso: a narrow chest tapering to the waist */}
       <path
-        d="M-8 -50 C-12 -58 -13.4 -70 -12.6 -80 C-11.8 -88 -7.6 -93.6 1.6 -94 C9.6 -93.6 13.6 -88.6 13 -80.4 C12.4 -70 10.2 -58 7 -50 Z"
+        d="M-8 -50 L-10 -58 L-13 -77 Q-19 -89 -4 -95 L6 -95 Q22 -92 14 -77 L8 -61 L9 -51 Q1 -46 -8 -50Z"
         fill={C.shifter}
         {...line(C.shifterLine)}
       />
+      <path fill={C.shifterFar} d="M-14 -81 L-4 -83 L1 -92 Q19 -91 14 -78 L7 -60 L8 -51 L-5 -51 L2 -61 L-4 -67 L1 -66 L-5 -74 L0 -72 L-3 -80Z"/>
+      <path fill={C.bg} opacity=".55" d="M-15 -85 Q-12 -93 -4 -94 L-11 -89Z M-12 -79 L-8 -80 L-11 -74Z"/>
       {/* defined abs, obliques, a light pec line and the ribs along the side */}
       <path
         d="M-12.2 -82.6 Q-7.4 -79.6 -2.4 -82.4
@@ -372,39 +356,23 @@ export const AttackTitanFigure: React.FC<{ run: number; stride: number }> = ({ r
         {...line(C.shifterLine, W.detail)}
       />
       {/* neck */}
-      <path d="M-5 -95 L-4 -103 L5 -103 L7 -95 Z" fill={C.shifter} {...line(C.shifterLine)} />
+      <path d="M-8 -92 L-7 -106 L5 -105 L9 -91 L1 -88 Z" fill={C.shifter} {...line(C.shifterLine)} />
       {/* head */}
       <g transform="translate(-3 -112)">
         <path
-          d="M-10 -2 C-11 -10 -5 -13 1 -12.6 C7.6 -12 11 -6.6 10.4 1 C10 7.6 6.4 12 0.6 12.4 C-4.6 12.6 -8.4 10.4 -10 6 L-11.6 2.6 L-10.2 1 Z"
-          fill={C.shifter}
-          {...line(C.shifterLine)}
+          d="M-10 -5 L-7 -11 Q11 -15 10 -1 L6 7 L-5 14 L-11 12 L-12 5 L-14 3 L-11 0Z"
+          fill={C.shifter} {...line(C.shifterLine)}
         />
-        {/* pointed ear */}
-        <path d="M4 -2 L10.6 -9 L8 1 Z" fill={C.shifter} {...line(C.shifterLine)} />
-        {/* heavy brow over a glowing green eye */}
-        <path d="M-10 -5.6 L-2.6 -3.8" fill="none" {...line(C.shifterLine, W.feature)} />
-        <ellipse cx={-6.4} cy={-2.4} rx={2.4} ry={1.5} fill={C.shifterEye} {...line(C.shifterLine, W.detail)} />
-        {/* no lips: bared teeth and cheek muscle running back to the jaw */}
-        <path d="M-11.4 3.4 L1.6 4.4 L1.4 8.8 L-10.4 8 Z" fill={C.bg} {...line(C.shifterLine)} />
-        <path
-          d="M-11 5.9 L1.5 6.6 M-8.6 3.6 L-8.4 8.2 M-6 3.8 L-5.8 8.4 M-3.4 4 L-3.2 8.6 M-0.8 4.2 L-0.6 8.7"
-          fill="none"
-          {...line(C.shifterLine, W.detail)}
-        />
-        <path d="M1.6 4.4 Q5 3 6.4 5.4 M1.4 8.8 Q4.6 9.8 6.2 7.4" fill="none" {...line(C.shifterLine, W.detail)} />
-        {/* loose hair over the crown, parted, with ragged locks falling past the
-            cheek and over the ear rather than pulled back */}
-        <path
-          d="M-11 -2 C-12 -12 -4 -16.8 3.6 -15 C10 -13.4 13.4 -7.4 12.8 0.6 C12.8 5 12.4 9 11.6 12.6 L9.6 8.6 L9 14 L7 8 L5.2 1.4 L3.6 -6.6 L1 -7.6 L-1.6 -5.6 L-3 -9 L-5.4 -5.2 L-7.4 -8.6 L-9 -3.6 L-10 0.6 Z"
-          fill={C.shifterHair}
-          {...line(C.shifterLine)}
-        />
-        <path
-          d="M-1.6 -8.4 C-4 -6 -5 -2 -4.4 2.6 M5.6 -6.4 C7.4 -2 7.8 3 6.8 8.4"
-          fill="none"
-          {...line(C.shifterLine, W.detail)}
-        />
+        <path d="M-11 2 L-3 0 L5 -5 L6 5 L-6 13 L-10 11 L-1 7 L0 4Z" fill={C.shifterFar}/>
+        <path d="M-12 -6 L-9 -4 L1 -7 L-3 -1 L-10 1Z" fill={C.ink}/>
+        <path d="M-10 -2 L-3 -4 L-7 -.6 L-10 -.3Z" fill={C.shifterEye}/>
+        <path d="M-12 4 L-6 4 L4 1 L1 7 L-6 11 L-11 10Z" fill={C.bg} {...line(C.shifterLine)}/>
+        <path d="M-12 7 L-6 7 L2 4 M-10 4 L-9 10 M-7 4 L-6 11 M-4 4 L-3 9 M-1 3 L0 7" fill="none" {...line(C.shifterLine,.8)}/>
+        <path fill={C.shifterHair} {...line(C.shifterLine)}
+          d="M-14 0 Q-14 -16 0 -16 C13 -16 16 -7 17 5 L21 14 L14 10 L16 17 L9 12 L7 17 L5 8 L4 -3 L0 -8 L1 0 L-2 4 L-1 -4 L-5 -10 L-12 -5 L-9 -11Z"/>
+        <path fill="#66505a" d="M-10 -10 Q0 -19 10 -10 L4 -12 L8 -8 L-2 -12 L-1 -10 L-5 -12Z M10 -9 Q15 -5 16 6 L13 0Z"/>
+        <path d="M3 -1 L15 -8 L9 1 L5 4Z" fill={C.shifter} {...line(C.shifterLine)}/>
+        <path d="M5 0 L11 -5 L6 2Z" fill={C.shifterLine}/>
       </g>
 
       {leg(sw, legBend(run + Math.PI / 2), false)}
@@ -416,19 +384,25 @@ export const AttackTitanFigure: React.FC<{ run: number; stride: number }> = ({ r
 /* ------------------------------------------------------------------ scouts */
 
 const HAIR: Record<ScoutName, string> = {
-  // chin-length straight bob
-  mikasa: 'M-3.8 -12 C-4.3 -17.6 4.3 -17.6 3.8 -12 L4 -8.4 L2.6 -9.4 L-2.6 -9.4 L-4 -8.4 Z',
-  // big round bowl cut
-  armin: 'M-4.8 -11.4 C-5.6 -19.2 5.6 -19.2 4.8 -11.4 L5 -8.4 L3.2 -9.6 L-3.2 -9.6 L-5 -8.4 Z',
-  // messy, spiky hair swept back
-  eren: 'M-3.6 -12 L-5.4 -14.4 L-3.4 -15 L-4.2 -17.6 L-1.6 -16.2 L-0.8 -18.8 L0.8 -16.4 L3 -18.2 L2.8 -15.4 L5.2 -15.6 L3.6 -12 Z',
+  mikasa: 'M-5 -9 L-4 -14 Q-3 -19 2 -17 Q5 -16 4.5 -12 L3 -14 L1 -11 L1 -14 L-1 -11 L-1 -9 L-3 -10Z',
+  armin: 'M-4 -10 Q-6 -18 0 -18 Q5 -18 5 -13 L3 -13 L2 -15 L2 -13 L0 -13 L-1 -15 L-1 -12 L-2 -10Z',
+  eren: 'M-3 -10 L-6 -13 L-4 -13 L-6 -17 L-2 -16 L-3 -19 L1 -17 L4 -19 L4 -17 L6 -16 L4 -13 L3 -15 L1 -12 L1 -15 L-1 -13Z',
 };
 
-/** Head centred at (0,-12.5): face, then hair. */
 const ScoutHead: React.FC<{ who: ScoutName }> = ({ who }) => (
   <g>
-    <circle cx={0} cy={-12.5} r={3.1} fill={C.skin} {...line(C.ink)} />
-    <path d={HAIR[who]} fill={who === 'armin' ? C.blond : C.ink} {...line(C.ink)} />
+    <path d="M-3 -14 Q0 -18 4 -14 L4 -12 L4.7 -11.4 L4 -11 L3 -9 L1 -8.7 L-3 -11Z" fill={C.skin} {...line(C.ink)} />
+    <path d="M1 -12.6 L3.8 -12 L2.5 -10.8Z" fill={C.ink}/>
+    <path d={HAIR[who]} fill={who === 'armin' ? C.blond : who === 'eren' ? '#57332e' : C.ink} {...line(C.ink)} />
+    <path d="M-3 -14 Q-2 -17 2 -16 L-1 -15.4 L0 -14.8Z" fill={C.bg} opacity={who === 'armin' ? .8 : .32}/>
+    <path d="M-3.4 -10 L0 -9.6 L3 -10 L3.5 -8 L0 -7 L-3.6 -8Z" fill={who === 'mikasa' ? C.scarf : C.cloak} {...line(C.ink,.7)} />
+  </g>
+);
+
+const Sleeves = ({ d }: { d: string }) => (
+  <g>
+    <path d={d} {...limb(C.ink, 3)} />
+    <path d={d} {...limb(C.jacket, 1.8)} />
   </g>
 );
 
@@ -449,37 +423,34 @@ const Flying: React.FC<{ who: ScoutName; w1: number; w2: number; lag: number }> 
   <g>
     {/* cape and scarf hang from the shoulders and trail behind turns */}
     <g transform={`rotate(${n2(lag)} 0 -9)`}>
-    {(
       <path
-        d={`M-3.4 -9 C-6.4 -2 ${-7.4 + w1} 6 ${-6.4 + w2} 13 L${-1 + w1} 11 L${3 + w2} 14 C${5.4 + w1} 6 5.4 -2 3.4 -9 Z`}
-        fill={C.cloak}
-        {...line(C.ink)}
+        d={`M-3.4 -9 Q-9 -4 ${-9+w1} 7 L${-11+w2} 14 L${-5+w2} 12 L${-3+w1} 16 L${4+w2} 12 L${8+w2} 14 Q10 1 3.4 -9Z`}
+        fill={C.cloak} {...line(C.ink)}
       />
-    )}
-    {who === 'mikasa' && (
-      <path
-        d={`M-2 -10 C${-4 + w1} -2 ${3 + w2} 6 ${-1 + w1} 14 C${-3 + w2} 18 ${2 + w1} 21 ${1 + w2} 24
-            L${3 + w2} 23 C${4 + w1} 19 ${0 + w2} 16 ${2 + w1} 12 C${5 + w2} 5 ${-1 + w1} -3 2 -10 Z`}
-        fill={C.scarf}
-        {...line(C.ink)}
-      />
-    )}
+      <path d={`M-3 -6 L${-9+w2} 13 L-4 9 L0 13 L${6+w2} 10 L2 -5Z`} fill={C.ink} opacity=".45"/>
+      {who === 'mikasa' && (
+        <path
+          d={`M-2 -10 C${-4 + w1} -2 ${3 + w2} 6 ${-1 + w1} 14 C${-3 + w2} 18 ${2 + w1} 21 ${1 + w2} 24
+              L${3 + w2} 23 C${4 + w1} 19 ${0 + w2} 16 ${2 + w1} 12 C${5 + w2} 5 ${-1 + w1} -3 2 -10 Z`}
+          fill={C.scarf}
+          {...line(C.ink)}
+        />
+      )}
     </g>
-    <Leg d="M-1.3 1.4 L-1.7 10.6" boot="M-1.6 7.6 L-1.7 10.8" />
-    <Leg d="M1.3 1.4 L1.5 10.6" boot="M1.5 7.6 L1.5 10.8" />
+    <Leg d="M-1.3 1.4 L-3.5 6 L-3 11" boot="M-3.5 7 L-3 11 L-4 12" />
+    <Leg d="M1.3 1.4 L3 5 L5 8" boot="M3 5 L5 8 H6" />
     {/* short jacket over a light shirt */}
     <path d="M-3 -9.2 L3 -9.2 L2.6 2 L-2.6 2 Z" fill={C.jacket} {...line(C.ink)} />
     <path d="M-0.9 -9.2 L0 -5.4 L0.9 -9.2" fill={C.pants} />
     {/* the gear harness belt */}
-    <path d="M-2.7 -0.4 L2.7 -0.4" fill="none" {...line(C.ink, W.detail)} />
+    <path d="M-3 -7 L2 -2 M3 -7 L-2 -2 M-3 -1 H3" fill="none" {...line(C.ink, W.detail)} />
     {/* gear canisters on both hips */}
     <rect x={-6} y={-1.6} width={2.8} height={5} rx={0.9} fill={C.steel} {...line(C.ink)} />
     <rect x={3.2} y={-1.6} width={2.8} height={5} rx={0.9} fill={C.steel} {...line(C.ink)} />
     {/* arms forward, long blades */}
-    <path d="M-2.6 -8 L-5.6 -12 M2.6 -8 L5.6 -12" {...limb(C.jacket, 1.8)} />
-    <path d="M-5.6 -12 L-7.8 -21 M5.6 -12 L7.8 -21" {...limb(C.steel, 1)} />
+    <Sleeves d="M-2.6 -8 L-6 -8 L-6 -12 M2.6 -8 L6 -6 L7 -10" />
+    <path d="M-6 -12 L-9 -22 M7 -10 L12 -18" {...limb(C.steel, 1)} />
     <ScoutHead who={who} />
-    {who === 'mikasa' && <rect x={-2.8} y={-10.4} width={5.6} height={2.1} rx={1} fill={C.scarf} />}
   </g>
 );
 
@@ -491,34 +462,32 @@ const Perched: React.FC<{ who: ScoutName; w1: number; w2: number; lag: number }>
   <g>
     {/* cape and scarf hang from the shoulders; they flick up on landing and settle */}
     <g transform={`rotate(${n2(lag)} 1.2 -17)`}>
-    {(
       <path
-        d={`M2.8 -16.8 C-1.2 -15.6 ${-4.8 + w1 * 0.5} -10.6 ${-6.4 + w2 * 0.4} -5 L${-2 + w1 * 0.4} -6 C-1 -10 -0.6 -13.6 -0.4 -17.2 Z`}
-        fill={C.cloak}
-        {...line(C.ink)}
+        d={`M2 -17 Q-4 -19 ${-9+w1} -13 L${-14+w2} -9 L${-9+w2} -9 L${-11+w2} -6 Q-2 -6 2 -14Z`}
+        fill={C.cloak} {...line(C.ink)}
       />
-    )}
-    {who === 'mikasa' && (
-      <path
-        d={`M2 -18.2 C${-2 + w1 * 0.4} -18.8 ${-6 + w2 * 0.5} ${-16.2 + w1 * 0.4} ${-10.6 + w1 * 0.4} ${-17 + w2 * 0.5}
-            L${-10.2 + w2 * 0.4} ${-15.2 + w1 * 0.4} C${-6 + w1 * 0.4} -14.4 ${-2 + w2 * 0.3} -16.4 1.6 -16.4 Z`}
-        fill={C.scarf}
-        {...line(C.ink)}
-      />
-    )}
+      <path d={`M0 -16 L${-11+w2} -10 L-5 -12 L${-9+w2} -7 L-2 -10Z`} fill={C.ink} opacity=".42"/>
+      <path d="M-8 -12 L-5 -14 L-5 -12 L-4 -14 L-4 -11 L-6 -10Z" fill={C.pants}/>
+      {who === 'mikasa' && (
+        <path
+          d={`M2 -18.2 C${-2 + w1 * 0.4} -18.8 ${-6 + w2 * 0.5} ${-16.2 + w1 * 0.4} ${-10.6 + w1 * 0.4} ${-17 + w2 * 0.5}
+              L${-10.2 + w2 * 0.4} ${-15.2 + w1 * 0.4} C${-6 + w1 * 0.4} -14.4 ${-2 + w2 * 0.3} -16.4 1.6 -16.4 Z`}
+          fill={C.scarf}
+          {...line(C.ink)}
+        />
+      )}
     </g>
-    <Leg d="M-1 -9 L-3.6 -4.6 L-2.6 -0.6" boot="M-3.4 -3.4 L-2.6 -0.4" />
+    <Leg d="M-1 -9 L-3.6 -4.6 L-2.6 -0.6" boot="M-3.4 -4 L-3 -1 H-2" />
     {/* jacket, leaning forward */}
     <path d="M-2.4 -8.2 L1.9 -8.2 L4 -17 L-0.3 -17.9 Z" fill={C.jacket} {...line(C.ink)} />
-    <path d="M-2.2 -9.4 L2.2 -9.4" fill="none" {...line(C.ink, W.detail)} />
+    <path d="M-2.2 -10 L2.2 -10 M0 -11 L3 -15" fill="none" {...line(C.ink, W.detail)} />
     <rect x={-4.8} y={-10.8} width={3.2} height={4.4} rx={0.9} fill={C.steel} {...line(C.ink)} />
-    <Leg d="M0.4 -9 L3.4 -5 L1.8 -0.6" boot="M3 -3.6 L1.8 -0.4" />
+    <Leg d="M0.4 -9 L3.4 -5 L1.8 -0.6" boot="M3 -4 L2 -1 H4" />
     {/* arm down and back, blade trailing behind */}
-    <path d="M2.6 -16 L0.8 -12 L-0.6 -11" {...limb(C.jacket, 1.8)} />
-    <path d="M-0.6 -11 L-9.4 -9.2" {...limb(C.steel, 1)} />
+    <Sleeves d="M2.6 -16 L-1 -14 L-0.6 -11" />
+    <path d="M-0.6 -11 L-12 -8" {...limb(C.steel, 1)} />
     <g transform="translate(2.7 -8.2)">
       <ScoutHead who={who} />
-      {who === 'mikasa' && <rect x={-2.8} y={-10.2} width={5.6} height={2.1} rx={1} fill={C.scarf} />}
     </g>
   </g>
 );
@@ -554,68 +523,44 @@ export const House: React.FC<{ w: number; h: number; roof: number; chimney: bool
   chimney,
   fill,
 }) => (
-  <g>
-    {chimney && (
-      <rect
-        x={w * 0.64}
-        y={-h - roof * 0.92}
-        width={w * 0.11}
-        height={roof * 0.62}
-        fill={fill}
-        {...line(C.propLine, W.scenery)}
-      />
-    )}
-    <rect x={0} y={-h} width={w} height={h} fill={fill} {...line(C.propLine, W.scenery)} />
-    <path d={`M0 ${-h * 0.55} L${w} ${-h * 0.55}`} fill="none" {...line(C.propLine, W.detail)} />
-    <path d={`M${-w * 0.08} ${-h} L${w / 2} ${-h - roof} L${w * 1.08} ${-h} Z`} fill={fill} {...line(C.propLine, W.scenery)} />
-    {/* roof tiles */}
-    <path
-      d={`M${w * 0.12} ${-h - roof * 0.25} L${w * 0.88} ${-h - roof * 0.25} M${w * 0.28} ${-h - roof * 0.55} L${w * 0.72} ${-h - roof * 0.55}`}
-      fill="none"
-      {...line(C.propLine, W.detail)}
-    />
-    <rect x={w * 0.14} y={-h * 0.44} width={w * 0.16} height={h * 0.22} fill={C.bg} {...line(C.propLine, W.detail)} />
-    <rect x={w * 0.7} y={-h * 0.44} width={w * 0.16} height={h * 0.22} fill={C.bg} {...line(C.propLine, W.detail)} />
-    <rect x={w * 0.42} y={-h * 0.36} width={w * 0.16} height={h * 0.36} fill={C.bg} {...line(C.propLine, W.detail)} />
+  <g transform={`scale(${w/50} ${h/32})`} stroke="var(--timber)" strokeWidth="1">
+    <rect y="-32" width="50" height="32" fill={fill} />
+    <path d="M32 -32H50V0H32Z" fill="var(--timber)" opacity=".25"/>
+    <path d="M0 -16H50M0 -30H50M2 -32V0M31 -32V0M48 -32V0M2 -16L12 -29M30 -16L20 -29"
+      strokeWidth="1.7" fill="none"/>
+    <g transform={`translate(0 -32) scale(1 ${roof*32/h/20})`}>
+      {chimney && <path d="M36 -8V-20H41V-8M35 -20H42" fill={fill} strokeWidth="2"/>}
+      <path d="M-3 0L12 -20H38L53 0Z" fill="var(--roof)"/>
+      <path d="M-3 0L12 -20L28 0Z" fill={fill}/>
+      <path d="M12 -19V0M4 -7H20M16 -16H40M20 -11H44M24 -6H48" fill="none" opacity=".65"/>
+      <path d="M-4 1L12 -20H38" fill="none" stroke="var(--shine)" strokeWidth="1.3"/>
+      <path d="M12 -20L28 0H53" fill="none" strokeWidth="2"/>
+    </g>
+    {[7, 21, 37].map(x => (
+      <g key={x} transform={`translate(${x} 0)`}>
+        <rect y="-27" width="6" height="9" fill="var(--window)"/>
+        <path d="M3 -27V-18M0 -23H6" strokeWidth=".8"/>
+        <rect y="-12" width="6" height={x === 21 ? 12 : 8} fill={x === 21 ? 'var(--timber)' : 'var(--window)'}/>
+      </g>
+    ))}
   </g>
 );
 
-/** A tall layered pine; origin at the base of the trunk. Scouts perch on the tip. */
-export const Tree: React.FC<{ w: number; h: number }> = ({ w, h }) => {
-  const tiers = [0, 1, 2, 3].map((i) => {
-    const top = -h + i * h * 0.17;
-    const bottom = top + h * 0.3;
-    const hw = w * (0.24 + i * 0.09);
-    return `M0 ${top} L${hw} ${bottom} Q${hw * 0.4} ${bottom - 2} 0 ${bottom + 1} Q${-hw * 0.4} ${bottom - 2} ${-hw} ${bottom} Z`;
-  });
-  return (
-    <g>
-      <rect
-        x={-w * 0.07}
-        y={-h * 0.32}
-        width={w * 0.14}
-        height={h * 0.32}
-        fill={C.propBack}
-        {...line(C.propLine, W.scenery)}
-      />
-      {tiers.map((d, i) => (
-        <path key={i} d={d} fill={C.propBack} {...line(C.propLine, W.scenery)} />
-      ))}
-    </g>
-  );
-};
+export const Tree: React.FC<{ w: number; h: number }> = ({ w, h }) => (
+  <g transform={`scale(${w/40} ${h/80})`}>
+    <path d="M-2 0L0 -76L3 0Z" fill="var(--timber)"/>
+    {[3,2,1,0].map(i => (
+      <g key={i} transform={`translate(0 ${-80+i*13}) scale(${.52+i*.18} 1)`}>
+        <path d="M0 0L6 13 4 12 12 22 8 21 17 31 8 29 10 32 0 30 -9 33 -7 29 -17 31 -9 21 -12 22 -4 12 -6 13Z" fill="var(--pine)"/>
+        <path d="M0 0L-6 13 -4 12 -12 22 -9 21 -17 31 -4 24 -7 24 -1 15 -3 15Z" fill="var(--shine)" opacity=".32"/>
+      </g>
+    ))}
+  </g>
+);
 
-/** A puffy cloud, flat along the bottom; origin at its bottom-left corner. */
-export const Cloud: React.FC<{ w: number; puff: number }> = ({ w, puff }) => {
-  const h = w * 0.36;
-  return (
-    <path
-      d={`M0 0 L${w} 0 C${w + h * 0.5} 0 ${w + h * 0.4} ${-h * 0.62} ${w * 0.84} ${-h * 0.56}
-          C${w * 0.82} ${-h * (1.05 + puff * 0.2)} ${w * 0.56} ${-h * (1.12 + puff * 0.15)} ${w * 0.5} ${-h * 0.72}
-          C${w * 0.44} ${-h * (1.3 - puff * 0.2)} ${w * 0.16} ${-h * 1.18} ${w * 0.2} ${-h * 0.58}
-          C${-h * 0.2} ${-h * 0.7} ${-h * 0.4} 0 0 0 Z`}
-      fill={C.cloud}
-      {...line(C.cloudLine, W.scenery)}
-    />
-  );
-};
+export const Cloud: React.FC<{ w: number; puff: number }> = ({ w, puff }) => (
+  <g transform={`scale(${w/80} ${.5+puff*.6})`} fill={C.cloud} opacity=".78">
+    <path d="M-12 0L12 -3Q16 -9 24 -7Q37 -22 49 -9Q62 -12 66 -5L93 -2 52 -1 39 1Z"/>
+    <path d="M18 4L69 2 53 5ZM-17 -7L9 -9 2 -6Z"/>
+  </g>
+);

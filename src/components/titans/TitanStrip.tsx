@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './titans.css';
+import { Landscape, Flock } from './Landscape';
 import { titanAnatomy } from './anatomy';
 import { AttackTitanFigure, Cloud, House, ScoutFigure, TitanFigure, Tree } from './figures';
 
@@ -29,27 +30,9 @@ import {
   step,
   targetTitan,
   titanPoint,
-  transform,
   type Prop,
   type Sim,
 } from './sim';
-
-/**
- * A little town at the bottom of every page (except Photos). Titans wander
- * through it behind the front row of houses, and scouts live on the rooftops
- * and treetops: they swing between perches, swoop down to cut a titan's nape,
- * land in the nearest tree, then hop back to a house. Every few kills a scout
- * swings off and another arrives.
- *
- * Clicking a titan sends the nearest scout after it. Clicking Eren turns him
- * into the Attack Titan, who runs off the way Eren was facing; he swings back
- * in as himself a moment later.
- *
- * This file only draws; the behaviour lives in sim.ts. Decorative: hidden
- * from screen readers, only titans and Eren take clicks, frozen for
- * reduced-motion users, paused when scrolled out of view.
- */
-
 
 /** Static scenery only re-renders when it shakes. */
 const PropView = React.memo(function PropView({ p, g, dx }: { p: Prop; g: number; dx: number }) {
@@ -162,7 +145,7 @@ const TitanStrip: React.FC = () => {
     <div
       ref={wrapRef}
       aria-hidden="true"
-      className="aot-scene pointer-events-none relative w-full select-none"
+      className="aot-scene pointer-events-none relative w-full select-none overflow-x-clip"
       // a sliver of empty sky above the highest cloud is left out of the layout
       style={{ height: H - sky(sim) }}
     >
@@ -173,6 +156,10 @@ const TitanStrip: React.FC = () => {
             <rect x={-100} y={-H * 3} width={W + 200} height={H * 3 + g} />
           </clipPath>
         </defs>
+        <g transform={`translate(0 ${g}) scale(${k})`}>
+          <Landscape width={W/k} />
+          <Flock width={W/k} time={sim.time} />
+        </g>
         {sim.clouds.map((c) => (
           <g key={c.id} transform={`translate(${c.x} ${c.y})`}>
             <Cloud w={c.w} puff={c.puff} />
@@ -200,7 +187,7 @@ const TitanStrip: React.FC = () => {
                   : null),
                 ...(clickable ? { pointerEvents: 'visiblePainted', cursor: 'crosshair' } : null),
               }}
-              onPointerDown={clickable ? () => targetTitan(sim, t.id) : undefined}
+              onClick={clickable ? () => targetTitan(sim, t.id) : undefined}
               onPointerEnter={clickable ? () => (sim.hover = t.id) : undefined}
               onPointerLeave={clickable ? () => (sim.hover = 0) : undefined}
             >
@@ -285,7 +272,6 @@ const TitanStrip: React.FC = () => {
         {sim.scouts.map((sc) => {
           if (sc.state === 'away') return null;
           const S = SCOUT_SCALE * k;
-          const perched = sc.state === 'perch' || sc.state === 'launch';
           const crouch = sc.state === 'launch' ? Math.sin((sc.t / LAUNCH) * (Math.PI / 2)) : landSquash(sc.land);
           return (
             <g key={sc.who}>
@@ -311,17 +297,6 @@ const TitanStrip: React.FC = () => {
                 <g transform={`translate(${sc.pos.x} ${sc.pos.y - lift(sim)}) rotate(${sc.angle + sc.spin}) scale(${S})`}>
                   <ScoutFigure who={sc.who} wave={sim.time * 14} pose="fly" lag={sc.capeLag} />
                 </g>
-              )}
-              {/* Eren can be clicked to transform: a generous invisible hit area */}
-              {sc.who === 'eren' && animated && !sim.shifter && (
-                <circle
-                  cx={sc.pos.x}
-                  cy={perched ? sc.pos.y - 12 * S : sc.pos.y - lift(sim)}
-                  r={18 * Math.max(k, 0.8)}
-                  fill="transparent"
-                  style={{ pointerEvents: 'all', cursor: 'pointer' }}
-                  onPointerDown={() => transform(sim, sc)}
-                />
               )}
             </g>
           );

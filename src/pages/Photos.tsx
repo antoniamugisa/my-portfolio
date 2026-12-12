@@ -581,7 +581,7 @@ const Photos = () => {
   }
 
   return (
-    <div className="h-[100dvh] min-h-0 bg-background flex flex-col overflow-hidden relative">
+    <div className="h-full min-h-0 bg-background flex flex-col overflow-hidden relative">
       <div
         ref={containerRef}
         className="flex-1 min-h-0 w-full overflow-hidden cursor-grab active:cursor-grabbing touch-none select-none"
@@ -624,7 +624,7 @@ const Photos = () => {
       <button
         type="button"
         onClick={recenter}
-        className="fixed bottom-6 right-6 md:bottom-8 md:right-10 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-border/60 bg-background/90 text-foreground shadow-lg backdrop-blur-sm transition hover:bg-primary hover:text-primary-foreground hover:border-primary"
+        className="absolute bottom-6 right-6 md:bottom-8 md:right-10 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-border/60 bg-background/90 text-foreground shadow-lg backdrop-blur-sm transition hover:bg-primary hover:text-primary-foreground hover:border-primary"
         aria-label="Back to center"
         title="Back to center"
       >

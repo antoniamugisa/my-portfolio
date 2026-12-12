@@ -64,7 +64,7 @@ function CachedPage({
         aria-hidden={!active}
         style={
           active
-            ? undefined
+            ? { flex: 1, minHeight: 0 }
             : {
                 position: 'fixed',
                 inset: 0,
@@ -212,19 +212,15 @@ const AppContent = () => {
       <Toaster />
       <Sonner />
       {isLoading && <Preloader />}
-      <div className={`flex min-h-screen flex-col supports-[min-height:100svh]:min-h-svh bg-background text-foreground transition-opacity duration-300 ${
+      <div className={`flex flex-col ${location.pathname === '/photos' ? 'h-dvh' : 'min-h-svh'} bg-background text-foreground transition-opacity duration-300 ${
         isLoading ? 'opacity-0' : 'opacity-100'
       }`}>
         <Navigation />
         <VersionMark />
         <PersistentPages />
-        {/* the titan town closes out every page but Photos: at the bottom of
-            the screen when the page is short, after the content when it's long */}
-        {!location.pathname.startsWith('/photos') && (
-          <div className="mt-auto pt-12 md:pt-11">
-            <TitanStrip />
-          </div>
-        )}
+        <div className={location.pathname === '/photos' ? 'shrink-0' : 'mt-auto pt-12 md:pt-11'}>
+          <TitanStrip />
+        </div>
       </div>
     </>
   );

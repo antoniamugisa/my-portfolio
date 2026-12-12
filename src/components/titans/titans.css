@@ -7,12 +7,21 @@
  * @supports block then derives them from the live theme colours instead.
  */
 .aot-scene {
+  --ridge: var(--aot-prop-front);
+  --stone: var(--aot-prop-back);
+  --mortar: var(--aot-titan-far);
+  --roof: var(--aot-titan-detail);
+  --timber: var(--aot-titan-line);
+  --shine: var(--aot-bg);
+  --pine: var(--aot-jacket);
+  --window: var(--aot-bg);
+  --sun: #f4e9d5;
   --aot-bg: hsl(var(--background));
-  --aot-shifter-eye: hsl(145 75% 42%);
-  --aot-bolt: hsl(48 100% 58%);
-  --aot-cloak: hsl(135 32% 34%);
-  --aot-blond: hsl(46 92% 56%);
-  --aot-scarf: hsl(2 74% 47%);
+  --aot-shifter-eye: hsl(145 23% 47%);
+  --aot-bolt: hsl(43 37% 61%);
+  --aot-cloak: hsl(145 12% 38%);
+  --aot-blond: hsl(42 29% 65%);
+  --aot-scarf: hsl(4 34% 47%);
   --aot-far: hsl(0 0% 95.8%); /* 5% */
   --aot-cloud: hsl(0 0% 97.5%); /* 3% */
   --aot-cloud-line: hsl(0 0% 86.4%); /* 16% */
@@ -37,6 +46,8 @@
 }
 
 .dark .aot-scene {
+  --sun: #837968;
+  --window: #a49880;
   --aot-far: hsl(0 0% 19.0%);
   --aot-cloud: hsl(0 0% 17.4%);
   --aot-cloud-line: hsl(0 0% 27.8%);

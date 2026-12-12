@@ -133,11 +133,8 @@ export interface Sim {
   scouts: Scout[];
   puffs: Puff[];
   slashes: Slash[];
-  nextAttack: number;
   nextSpawn: number;
   hover: number;
-  /** Who made the last automatic kill, so scouts take turns. */
-  lastAttacker: ScoutName | null;
   shifter: Shifter | null;
   bolts: Bolt[];
   /** When Eren swings back in as himself, and from which side. */
@@ -163,7 +160,7 @@ export const landSquash = (land: number) => {
   return Math.exp(-t * 9) * Math.cos(t * 22);
 };
 /** Scout drawing scale (times the strip scale k). */
-export const SCOUT_SCALE = 1.5;
+export const SCOUT_SCALE = 1.68;
 
 let uid = 0;
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -184,10 +181,10 @@ export const sky = (sim: { k: number }) => (sim.k < 1 ? 14 : 22);
 
 const dims = (W: number) => {
   const small = W < 640;
-  return { W, H: small ? 145 : 205, k: small ? 0.62 : 1 };
+  return { W, H: small ? 176 : 243, k: small ? 0.78 : 1.12 };
 };
 
-export const groundY = (sim: { H: number }) => sim.H - 4;
+export const groundY = (sim: { H: number }) => sim.H;
 /** Art faces left; mirror it for titans walking right. */
 export const mirror = (t: Titan) => (t.dir === -1 ? 1 : -1);
 export const bob = (t: Titan) => (t.state === 'walk' ? Math.abs(Math.cos(t.phase)) * 2 : 0);
@@ -275,7 +272,7 @@ function makeCloud(W: number, H: number, k: number, x?: number): CloudState {
     id: ++uid,
     x: x ?? -w - rand(0, 80),
     // between the top of the drawing and just above the tallest trees
-    y: rand(0.32, 0.47) * H,
+    y: rand(0.28, 0.45) * H,
     w,
     puff: Math.random(),
     speed: (w / (90 * k)) * rand(5, 9) * k,
@@ -349,7 +346,7 @@ function makeScout(who: ScoutName, pos: Vec, perch: number): Scout {
     face: 1,
     wires: [],
     puffClock: 0,
-    rest: rand(1, 3),
+    rest: rand(3, 7),
     land: 0,
     capeLag: 0,
     capeVel: 0,
@@ -373,10 +370,8 @@ export function createSim(width: number): Sim {
     scouts: [],
     puffs: [],
     slashes: [],
-    nextAttack: 3,
     nextSpawn: 0,
     hover: 0,
-    lastAttacker: null,
     shifter: null,
     bolts: [],
     erenBack: -1,
@@ -480,22 +475,11 @@ function nearestPerch(sim: Sim, sc: Scout, kind?: Prop['kind']): number {
   return pool.sort((a, b) => dist(sim.props[a].perch, sc.pos) - dist(sim.props[b].perch, sc.pos))[0] ?? 0;
 }
 
-function pickTitan(sim: Sim, sc: Scout, clickedOnly: boolean): Titan | undefined {
-  return sim.titans
-    .filter((t) => {
-      if (t.state !== 'walk' || t.targeted) return false;
-      if (clickedOnly && !t.clicked) return false;
-      const n = nape(sim, t);
-      if (clickedOnly) return n.x > -30 && n.x < sim.W + 30;
-      if (n.x < 10 || n.x > sim.W - 10) return false;
-      return Math.abs(n.x - sc.pos.x) < 480 * sim.k;
-    })
-    .sort((a, b) => dist(nape(sim, a), sc.pos) - dist(nape(sim, b), sc.pos))[0];
-}
-
-/** What a perched scout does once it has rested. */
+/** Only a visitor can mark a target. Otherwise scouts patrol the rooftops. */
 function decide(sim: Sim, sc: Scout) {
-  const clicked = pickTitan(sim, sc, true);
+  const clicked = sim.titans
+    .filter(t => t.clicked && !t.targeted && t.state === 'walk')
+    .sort((a, b) => dist(nape(sim, a), sc.pos) - dist(nape(sim, b), sc.pos))[0];
   if (clicked) return attack(sim, sc, clicked);
 
   if (sc.afterKill) {
@@ -508,17 +492,6 @@ function decide(sim: Sim, sc: Scout) {
     if (pick !== undefined) return swingTo(sim, sc, pick);
   }
 
-  // take turns, unless the other scout can't find a titan for a while
-  const myTurn = sim.scouts.length < 2 || sim.lastAttacker !== sc.who || sim.time > sim.nextAttack + 4;
-  if (sim.time >= sim.nextAttack && myTurn) {
-    const t = pickTitan(sim, sc, false);
-    if (t) {
-      sim.nextAttack = sim.time + rand(5, 9);
-      sim.lastAttacker = sc.who;
-      return attack(sim, sc, t);
-    }
-  }
-
   // otherwise hop to another perch nearby, back and forth across town
   const options = freePerches(sim, sc).filter((i) => {
     if (i === sc.perch) return false;
@@ -526,7 +499,7 @@ function decide(sim: Sim, sc: Scout) {
     return d > 90 * sim.k && d < 420 * sim.k;
   });
   if (options.length) return swingTo(sim, sc, options[Math.floor(Math.random() * options.length)]);
-  sc.rest = rand(1, 2);
+  sc.rest = rand(5, 9);
 }
 
 /** After a kill: usually the nearest tree, but sometimes swing off and let someone else take over. */
@@ -572,13 +545,8 @@ function bolt(sim: Sim, x: number): Bolt {
   return { id: ++uid, d: `${d} L${x} ${g}`, t: 0 };
 }
 
-/** Clicking Eren: lightning strikes, he becomes the Attack Titan and runs off. */
-export function transform(sim: Sim, sc: Scout) {
-  if (sc.who !== 'eren' || sc.state === 'away' || sim.shifter) return;
-  if (sc.state === 'approach' || sc.state === 'slash') {
-    const t = sim.titans.find((x) => x.id === sc.titanId);
-    if (t) t.targeted = false;
-  }
+/** Eren transforms after completing a visitor-requested attack. */
+function transform(sim: Sim, sc: Scout) {
   const g = groundY(sim);
   const x = clamp(sc.pos.x, 30 * sim.k, sim.W - 30 * sim.k);
   sim.bolts.push(bolt(sim, x), bolt(sim, x));
@@ -598,8 +566,7 @@ export function transform(sim: Sim, sc: Scout) {
   for (const p of sim.props) if (Math.abs(p.perch.x - x) < 90 * sim.k) p.shake = 0.5;
   sc.state = 'away';
   sc.wires = [];
-  // the titan faces, and runs off, whichever way Eren was facing when clicked
-  // (toward the titan he was watching, or the way he was swinging)
+  // Continue in the direction of the approach.
   sim.shifter = { x, dir: sc.face, stage: 'rise', t: 0, run: 0 };
 }
 
@@ -701,8 +668,11 @@ export function step(sim: Sim, dt: number) {
   for (const t of sim.titans) {
     t.t += dt;
     if (t.state === 'walk') {
-      t.x += t.speed * t.dir * dt;
-      t.phase += (dt * t.speed * 0.13) / t.s;
+      // Keep a selected target in reach until a scout arrives.
+      if (!t.clicked) {
+        t.x += t.speed * t.dir * dt;
+        t.phase += (dt * t.speed * 0.13) / t.s;
+      }
     } else if (t.state === 'fall') {
       const p = Math.min(1, t.t / FALL);
       t.fall = 88 * p * p;
@@ -784,7 +754,7 @@ export function step(sim: Sim, dt: number) {
         // the cape keeps going for a moment after the scout stops
         sc.capeVel += 320;
         const waiting = sim.titans.some((t) => t.clicked && !t.targeted);
-        sc.rest = waiting ? 0.15 : sc.afterKill ? rand(0.7, 1.3) : rand(2.5, 5.5);
+        sc.rest = waiting ? 0.15 : sc.afterKill ? rand(0.7, 1.3) : rand(7, 13);
       }
     } else if (sc.state === 'approach') {
       const t = sim.titans.find((x) => x.id === sc.titanId);
@@ -825,7 +795,8 @@ export function step(sim: Sim, dt: number) {
           t.clicked = false;
         }
         sc.spin = 0;
-        afterSlash(sim, sc);
+        if (t && sc.who === 'eren') transform(sim, sc);
+        else afterSlash(sim, sc);
       }
     }
 
