@@ -12,13 +12,13 @@ export const emotifMeta: CaseStudyMeta = {
 };
 
 export const anidojoMeta: CaseStudyMeta = {
-  role: 'Solo: design, front end and database',
-  timeline: 'Sep – Dec 2025',
-  stack: ['Next.js 15 + React 19', 'TypeScript', 'Supabase', 'Jikan (MyAnimeList) API', 'Tailwind CSS'],
+  role: 'Solo: design, front end, database and tests',
+  timeline: 'Sep – Dec 2025, rebuilt Dec 2026',
+  stack: ['Next.js 16 + React 19', 'TypeScript', 'Supabase (Postgres, auth, RLS)', 'AniList GraphQL', 'Tailwind CSS 4', 'Playwright'],
   overview: (
     <>
-      Anime tracking sites felt like spreadsheets and reviews were buried in forums. I wanted one place to track what I
-      watch, rate it, and actually write about it.
+      Anime tracking sites feel like spreadsheets and reviews get buried in forums. I wanted Letterboxd for anime: a diary
+      of what you watch, half-star ratings, reviews people reply to, and lists you can rank.
     </>
   ),
 };
