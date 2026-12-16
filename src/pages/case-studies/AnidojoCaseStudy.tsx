@@ -31,7 +31,7 @@ export default function AnidojoCaseStudy() {
         Before touching anything I measured the old version, so &ldquo;better&rdquo; would mean something: lines of code,
         dependencies, type and lint errors, Lighthouse on three pages, and the database's security warnings.
       </P>
-      <StatCallout label="Lines of code" before="12,003" after="1,748" note="Runtime dependencies went from 14 to 6." />
+      <StatCallout label="Lines of code" before="12,003" after="1,878" note="Runtime dependencies went from 14 to 6." />
       <StatCallout label="Profile page, Lighthouse (mobile)" before="74 · 10.4 s" after="95 · 3.0 s" note="97 on the live site." />
       <StatCallout label="Supabase advisor findings" before="3 security, 27 performance" after="0" />
       <P>
