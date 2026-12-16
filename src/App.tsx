@@ -218,9 +218,12 @@ const AppContent = () => {
         <Navigation />
         <VersionMark />
         <PersistentPages />
-        <div className={location.pathname === '/photos' ? 'shrink-0' : 'mt-auto pt-12 md:pt-11'}>
-          <TitanStrip />
-        </div>
+        {/* the titan town closes out every page but Photos, whose canvas fills the screen */}
+        {location.pathname !== '/photos' && (
+          <div className="mt-auto pt-12 md:pt-11">
+            <TitanStrip />
+          </div>
+        )}
       </div>
     </>
   );
