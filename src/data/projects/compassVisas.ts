@@ -26,9 +26,11 @@ export const compassVisasProject: Project = {
   keyFeatures:
     'A client portal with a guided intake for personal details, employment, criteria and evidence, plus progress tracking. ' +
     'An employer portal that only shows a company what it needs to see of a client\'s case. Sales agreements that are ' +
-    'created, signed and paid for in the app with Stripe, in full or as three monthly card payments, with automatic reminders. ' +
+    'created, signed and paid for in the app with Stripe, in full or as three monthly payments by card or US bank account, with automatic reminders. ' +
     'A refer-a-friend page in the client portal, with a gift card for each friend who becomes a paying client. ' +
-    'A monitor that reads the team mailbox and flags client emails still waiting on a reply after one business day. ' +
+    'A monitor that reads the team mailbox and posts client emails still waiting on a reply to Slack, with buttons to ' +
+    'mark them handled, take ownership or open them in Missive. ' +
+    'An installable laptop app with its own window, an offline screen and desktop notifications. ' +
     'An attorney queue with case assignment, ' +
     'comment threads and AI petition review. Automatically filled USCIS forms, including the I-129 and its supplements. ' +
     'And AI that drafts responses to Requests for Evidence from the facts in the case file.',
