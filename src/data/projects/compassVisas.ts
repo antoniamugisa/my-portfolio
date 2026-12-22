@@ -15,7 +15,7 @@ export const compassVisasProject: Project = {
   demoLabel: 'Website',
   githubUrl: '',
   featured: true,
-  date: '2025-06-03',
+  date: '2025-10-01',
   tags: ['Work', 'Immigration', 'AI'],
   status: 'Ongoing',
   longDescription:

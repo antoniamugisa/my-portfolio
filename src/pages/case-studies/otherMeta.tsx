@@ -37,7 +37,7 @@ export const dalGazetteMeta: CaseStudyMeta = {
 
 export const compassVisasMeta: CaseStudyMeta = {
   role: 'One of two engineers: full stack',
-  timeline: 'Jun 2025 – present',
+  timeline: 'Oct 2025 – present',
   stack: ['React + TypeScript', 'Express on Vercel', 'Postgres on Supabase', 'Stripe', 'Claude API'],
   overview: (
     <>
