@@ -60,6 +60,33 @@ for f in src/assets/anidojo-logo.png src/assets/dal-gazette-logo.png src/assets/
   echo "  $base → $(du -h "$out" | cut -f1) / png $(du -h "$f" | cut -f1)"
 done
 
+echo "==> Share previews → 1200x630 JPEG (named by project or post id)"
+mkdir -p public/images/og
+# id | source | pixels to trim off the top once it is 1200 wide
+for entry in \
+  "compass-visas|public/images/projects/compass-visas.webp|22" \
+  "bike-share-toronto|public/images/projects/bike-share-toronto.webp|57" \
+  "first-post|public/images/firstPost.webp|390" \
+  "molochs-bargain-ai-misalignment|public/images/moloch's-bargin.webp|22" \
+  "will-ai-change-the-whole-world|public/images/aiblog-image.webp|10"
+do
+  IFS='|' read -r id src top <<< "$entry"
+  out="public/images/og/${id}.jpg"
+  magick "$src" -auto-orient -strip -resize 1200x -gravity north -crop "1200x630+0+${top}" +repage -quality 82 "$out"
+  echo "  $id → $(du -h "$out" | cut -f1)"
+done
+# id | source | background to pad with, so logos stay whole
+for entry in \
+  "dal-gazette|src/assets/dal-gazette-logo.webp|#FCE18F" \
+  "anidojo|src/assets/anidojo-logo.webp|#080808" \
+  "emotif|src/assets/emotif.webp|#FCFAEB"
+do
+  IFS='|' read -r id src bg <<< "$entry"
+  out="public/images/og/${id}.jpg"
+  magick "$src" -auto-orient -strip -resize 1200x630 -background "$bg" -gravity center -extent 1200x630 -quality 82 "$out"
+  echo "  $id → $(du -h "$out" | cut -f1)"
+done
+
 echo "==> Photo thumbs (480w) + lightbox (1600w WebP)"
 mkdir -p src/assets/photos/thumbs
 for f in src/assets/photos/*.{jpg,jpeg,JPG,JPEG}; do

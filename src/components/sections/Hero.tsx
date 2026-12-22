@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Github, Linkedin, Send } from 'lucide-react';
+import { Download, Github, Linkedin, Send } from 'lucide-react';
+import { XLogo } from '@/components/ui/x-logo';
 
 const Hero: React.FC = () => {
   return (
@@ -44,7 +45,7 @@ const Hero: React.FC = () => {
               >
                 projects
               </Link>
-              : open-data maps, anime recommenders, and tools that feel more human.
+              : open-data maps, an anime diary, and tools that feel more human.
             </p>
 
             <p>
@@ -55,21 +56,21 @@ const Hero: React.FC = () => {
               >
                 film
               </Link>
-              ,{' '}
+              , watching{' '}
               <Link
                 to="/interests"
                 className="text-foreground underline underline-offset-2 decoration-foreground/40 hover:decoration-foreground"
               >
                 anime
               </Link>
-              ,{' '}
+              , playing{' '}
               <Link
                 to="/interests"
                 className="text-foreground underline underline-offset-2 decoration-foreground/40 hover:decoration-foreground"
               >
                 games
               </Link>
-              , and spending time with family in South Africa.
+              , or spending time with family in South Africa.
             </p>
           </div>
 
@@ -78,6 +79,7 @@ const Hero: React.FC = () => {
               href="mailto:antoniamugisa@gmail.com"
               className="flex h-9 w-9 items-center justify-center rounded-full border border-border transition-colors hover:bg-secondary"
               title="Get in touch"
+              aria-label="Email"
             >
               <Send className="h-4 w-4 text-foreground" />
             </a>
@@ -86,6 +88,7 @@ const Hero: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               className="flex h-9 w-9 items-center justify-center rounded-full border border-border transition-colors hover:bg-secondary"
+              aria-label="GitHub"
             >
               <Github className="h-4 w-4 text-foreground" />
             </a>
@@ -94,8 +97,27 @@ const Hero: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               className="flex h-9 w-9 items-center justify-center rounded-full border border-border transition-colors hover:bg-secondary"
+              aria-label="LinkedIn"
             >
               <Linkedin className="h-4 w-4 text-foreground" />
+            </a>
+            <a
+              href="https://x.com/antwomanjjj"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-border transition-colors hover:bg-secondary"
+              aria-label="X"
+            >
+              <XLogo className="h-4 w-4 text-foreground" />
+            </a>
+            <a
+              href="/resume.pdf"
+              download="Antonia_Mugisa_Resume.pdf"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-border transition-colors hover:bg-secondary"
+              title="Download resume"
+              aria-label="Download resume"
+            >
+              <Download className="h-4 w-4 text-foreground" />
             </a>
           </div>
       </div>
