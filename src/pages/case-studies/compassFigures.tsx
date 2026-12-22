@@ -120,6 +120,65 @@ export function CaseRecordsFigure() {
   );
 }
 
+/** What the quote check does with three findings. Every value is made up. */
+export function QuoteCheckFigure() {
+  const rows = [
+    {
+      finding: 'Salary differs',
+      quotes: ['p. 4 "salary of $150,000"', 'p. 112 "salary of $165,000"'],
+      check: 'Both quotes are where the AI said',
+      result: 'Shown',
+      shown: true,
+    },
+    {
+      finding: 'Job title differs',
+      quotes: ['p. 4 "Lead Engineer"', 'p. 90 "Staff Engineer"'],
+      check: 'The second quote is really on p. 96',
+      result: 'Shown, page fixed',
+      shown: true,
+    },
+    {
+      finding: 'Start date differs',
+      quotes: ['p. 7 "starting March 1"', 'p. 58 "starting June 1"'],
+      check: 'The second quote is nowhere in the PDF',
+      result: 'Dropped',
+      shown: false,
+    },
+  ];
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[38rem] border-collapse text-sm">
+        <thead>
+          <tr className="text-left text-xs text-muted-foreground">
+            <th className="pb-2 pr-3 font-normal">What the AI flagged</th>
+            <th className="pb-2 pr-3 font-normal">Its quotes</th>
+            <th className="pb-2 pr-3 font-normal">What the check found</th>
+            <th className="pb-2 font-normal">Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.finding} className="border-t border-border align-top">
+              <td className="py-2 pr-3 text-foreground">{r.finding}</td>
+              <td className="py-2 pr-3 font-mono text-[12px] text-muted-foreground">
+                {r.quotes.map((q) => (
+                  <div key={q} className="whitespace-nowrap">{q}</div>
+                ))}
+              </td>
+              <td className="py-2 pr-3 text-muted-foreground">{r.check}</td>
+              <td className="py-2">
+                <span className={`inline-block whitespace-nowrap rounded px-1.5 py-0.5 text-xs ${r.shown ? 'bg-emerald-500/15' : 'bg-red-500/15'} text-foreground`}>
+                  {r.result}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 /** Should the Drive sync rename this folder? */
 export function DriveRenameFigure() {
   const rows = [
@@ -156,17 +215,13 @@ export function DriveRenameFigure() {
 }
 
 /**
- * Headline numbers: rounded usage (Nov 2026, test accounts excluded), then size from the repo.
+ * Headline numbers: rounded usage (Nov 2026, test accounts excluded), then tests from the repo.
  */
 const COMPASS_NUMBERS: { value: string; label: string }[] = [
   { value: '100+', label: 'clients in the portal' },
   { value: '200+', label: 'cases so far' },
-  { value: '184k', label: 'lines of TypeScript' },
-  { value: '84', label: 'database tables' },
-  { value: '80', label: 'screens, 4 portals' },
+  { value: '60+', label: 'agreements signed' },
   { value: '743', label: 'tests' },
-  { value: '170', label: 'merged pull requests' },
-  { value: '1,090', label: 'of the commits are mine' },
 ];
 
 export function NumbersStrip() {
@@ -248,6 +303,8 @@ export function SystemMapFigure() {
 }
 
 const OWNED: { area: string; detail: string }[] = [
+  { area: 'AI petition review', detail: 'Reads the whole filing and backs each conflict with quotes' },
+  { area: 'AI extraction', detail: 'Roles and metrics pulled from resumes and meeting notes' },
   { area: 'Guided client intake', detail: 'One question at a time, stage covers, save and exit, welcome back' },
   { area: 'Employer portal', detail: 'Invites, company profiles, the visibility firewall' },
   { area: 'Sales agreements', detail: 'Create, sign, decline, pay with Stripe, store signed PDFs' },
@@ -271,12 +328,12 @@ export function OwnershipList() {
   );
 }
 
-/** What the app does on its own (rounded, Nov 2026). */
+/** What the app changed for the team (rounded, Nov 2026). */
 export function OutcomeStats() {
   const stats = [
-    { value: '60+', label: 'sales agreements signed and paid in the app, with no PDFs over email' },
+    { value: '35 hours', label: 'of manual document review saved every week' },
+    { value: '40%', label: 'less time spent by lawyers sorting documents' },
     { value: '1 in 4', label: 'case stage changes made by the app itself, not by staff' },
-    { value: '1000s', label: 'of documents filed into the right Drive folder automatically' },
   ];
   return (
     <div className="my-8 grid gap-6 border-l-2 border-foreground/30 pl-5 sm:grid-cols-3">

@@ -6,7 +6,7 @@ export const experiences = [
     duration: "Oct 2025 - Present",
     location: "Toronto, ON",
     highlights: [
-      "Build and ship the firm's case management platform, used daily by 100+ clients across 200 cases: four portals, 80 screens and 84 tables in about 184,000 lines of TypeScript.",
+      "Build and ship the case management platform the firm runs on, taking each case from signed agreement to filed petition. It's in daily use, with 100+ clients and 200 cases so far.",
       "Built AI petition review on the Claude API. It reads long PDFs in chunks and backs every finding with a verified quote linked to its source page.",
       "Built an extraction pipeline across OpenAI and Claude models that pulls structured roles and metrics from client resumes and meeting notes.",
       "Designed the permissions that keep an employer to its own part of a client's case, and a model that lets returning clients open a new case without touching the one already filed.",

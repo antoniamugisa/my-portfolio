@@ -30,8 +30,9 @@ const Hero: React.FC = () => {
 
         <div className="mt-10 space-y-5">
           <p>
-            I like building things people enjoy using, from AI systems to the small details that make
-            an interface feel as good as it looks.
+            You can always tell when someone cared about what they made. It&apos;s why I love film,
+            where every frame is somebody&apos;s decision, and it&apos;s what I want people to feel when
+            they use something I built.
           </p>
           <p>
             Right now I&apos;m at{' '}
