@@ -19,7 +19,7 @@ export const compassVisasProject: Project = {
   tags: ['Work', 'Immigration', 'AI'],
   status: 'Ongoing',
   longDescription:
-    'I build this with one other engineer at Compass Visas, an immigration firm for founders and specialists. It replaces ' +
+    'I build this at Compass Visas, an immigration firm for founders and specialists. It replaces ' +
     'a mix of forms, email threads and spreadsheets with one app: clients do a guided intake and upload evidence, their ' +
     'employer answers company questions in a separate portal, and the team handles agreements, case review and filing from ' +
     'an admin dashboard. It is in daily use, with more than 100 clients and 200 cases so far. It runs on about 184,000 lines of TypeScript, 84 database tables and 80 screens across four portals.',

@@ -72,25 +72,27 @@ All colors MUST be HSL.
   }
 
   .dark {
-    --background: 0 0% 15%; /* #262626 - dark gray */
+    color-scheme: dark;
+
+    --background: 0 0% 4%;
     --foreground: 0 0% 95%; /* #f2efe9 - warm off-white */
 
-    --card: 0 0% 15%; /* #262626 - dark gray */
+    --card: 0 0% 4%;
     --card-foreground: 0 0% 95%; /* #f2efe9 - warm off-white */
 
-    --popover: 0 0% 15%; /* #262626 - dark gray */
+    --popover: 0 0% 7%;
     --popover-foreground: 0 0% 95%; /* #f2efe9 - warm off-white */
 
     /* Dark mode primary */
     --primary: 0 0% 75%; /* #bfbfbd - light gray */
-    --primary-foreground: 0 0% 15%; /* #262626 - dark gray */
+    --primary-foreground: 0 0% 4%;
     --primary-glow: 0 0% 85%;
 
-    --secondary: 0 0% 20%; /* slightly lighter than background */
+    --secondary: 0 0% 11%;
     --secondary-foreground: 0 0% 95%; /* #f2efe9 - warm off-white */
 
-    --muted: 0 0% 20%; /* slightly lighter than background */
-    --muted-foreground: 0 0% 55%; /* #8c8c8c - medium gray */
+    --muted: 0 0% 11%;
+    --muted-foreground: 0 0% 60%;
 
     /* Accent colors for dark mode */
     --accent: 0 0% 55%; /* #8c8c8c - medium gray */
@@ -104,16 +106,16 @@ All colors MUST be HSL.
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 95%;
 
-    --border: 0 0% 25%; /* slightly lighter than background */
-    --input: 0 0% 25%; /* slightly lighter than background */
+    --border: 0 0% 16%;
+    --input: 0 0% 16%;
     --ring: 0 0% 75%; /* #bfbfbd - light gray */
 
     --radius: 0.75rem;
 
     /* Dark mode solid colors */
     --gradient-primary: #bfbfbd; /* #bfbfbd - light gray */
-    --gradient-secondary: #262626; /* #262626 - dark gray */
-    --gradient-hero: #262626; /* #262626 - dark gray */
+    --gradient-secondary: #0a0a0a;
+    --gradient-hero: #0a0a0a;
     
     /* Dark mode shadows */
     --shadow-glow: 0 0 40px hsl(0 0% 75% / 0.3);

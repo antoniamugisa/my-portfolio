@@ -6,7 +6,7 @@ export const aiWorldPost: BlogPost[] = [
     title: "Will AI Change the Whole World?",
     date: "2026-01-19",
     category: "AI Impact",
-    description: "<i>From the San Francisco tech bro building a B2B SaaS to the young girl reading by candlelight in rural Kenya, has AI truly impacted their lives?</i>",
+    description: "From the San Francisco tech bro building a B2B SaaS to the young girl reading by candlelight in rural Kenya, has AI truly impacted their lives?",
     content: `#
 
 Yes and no.

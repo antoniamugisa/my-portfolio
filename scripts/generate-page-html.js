@@ -38,8 +38,6 @@ async function loadSiteData() {
 const escapeHtml = (text) =>
   text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-const stripTags = (html) => html.replace(/<[^>]+>/g, '');
-
 function previewImage(id) {
   const image = `/images/og/${id}.jpg`;
   return fs.existsSync(path.join(dist, image)) ? image : undefined;
@@ -86,7 +84,7 @@ const pages = [
   ...blogPosts.map(({ id, title, description }) => ({
     path: `/blog/${id}`,
     title: pageTitle(title),
-    description: stripTags(description),
+    description,
     image: previewImage(id),
     type: 'article',
   })),

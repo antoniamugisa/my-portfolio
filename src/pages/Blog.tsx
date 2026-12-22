@@ -82,10 +82,9 @@ const Blog = () => {
                           {post.title}
                         </h3>
 
-                        <p
-                          className="text-white/90 text-[15px] md:text-base font-normal leading-[1.6] line-clamp-3 md:line-clamp-2 pb-1"
-                          dangerouslySetInnerHTML={{ __html: post.description }}
-                        />
+                        <p className="text-white/90 text-[15px] md:text-base font-normal leading-[1.6] line-clamp-3 md:line-clamp-2 pb-1 italic">
+                          {post.description}
+                        </p>
                       </div>
                     </div>
                   </div>

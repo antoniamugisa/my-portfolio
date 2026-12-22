@@ -200,10 +200,9 @@ const BlogPost: React.FC = () => {
             <div className="space-y-3 text-[15px] md:text-base leading-relaxed">
               <div className="text-white/90 font-normal">{formatDate(post.date)}</div>
               <h1 className="font-normal text-white leading-relaxed">{post.title}</h1>
-              <p
-                className="text-white/90 font-normal leading-relaxed max-w-2xl"
-                dangerouslySetInnerHTML={{ __html: post.description }}
-              />
+              <p className="text-white/90 font-normal leading-relaxed max-w-2xl italic">
+                {post.description}
+              </p>
             </div>
           </div>
         </div>
