@@ -24,6 +24,12 @@ const sounds = {
     tone(ctx, now, 523, 523, 0.16, 0.05);
     tone(ctx, now + 0.07, 784, 784, 0.26, 0.05);
   },
+  /** Three low notes climbing, like working your way up. */
+  work: (ctx: AudioContext, now: number) => {
+    tone(ctx, now, 392, 392, 0.14, 0.05);
+    tone(ctx, now + 0.08, 523, 523, 0.16, 0.05);
+    tone(ctx, now + 0.16, 659, 659, 0.32, 0.045);
+  },
   /** The project notes in reverse, slower, like settling in to read. */
   essay: (ctx: AudioContext, now: number) => {
     tone(ctx, now, 784, 784, 0.18, 0.045);

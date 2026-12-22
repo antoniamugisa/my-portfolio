@@ -19,6 +19,7 @@ const BlogPost = lazy(() => import("./pages/BlogPost"));
 const Projects = lazy(() => import("./pages/Projects"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
 const Experience = lazy(() => import("./pages/Experience"));
+const CompanyDetail = lazy(() => import("./pages/CompanyDetail"));
 const Interests = lazy(() => import("./pages/Interests"));
 const Photos = lazy(() => import("./pages/Photos"));
 
@@ -164,6 +165,7 @@ const PersistentPages = () => {
         <Suspense fallback={null}>
           <Routes>
             <Route path="/blog/:id" element={<BlogPost />} />
+            <Route path="/experience/:id" element={<CompanyDetail />} />
             <Route
               path="/projects/bike-share-toronto/map"
               element={<Navigate to="/projects/bike-share-toronto#bike-share-demo" replace />}
@@ -222,7 +224,7 @@ const AppContent = () => {
       <Toaster />
       <Sonner />
       {isLoading && <Preloader />}
-      <div className={`flex flex-col ${location.pathname === '/photos' ? 'h-dvh' : 'min-h-svh pb-16 md:pb-24'} bg-background text-foreground transition-opacity duration-300 ${
+      <div className={`flex flex-col ${location.pathname === '/photos' ? 'h-dvh' : location.pathname === '/' ? 'min-h-svh pb-8' : 'min-h-svh pb-16 md:pb-24'} bg-background text-foreground transition-opacity duration-300 ${
         isLoading ? 'opacity-0' : 'opacity-100'
       }`}>
         <Navigation />
