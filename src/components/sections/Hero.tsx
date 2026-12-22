@@ -67,7 +67,7 @@ const Hero: React.FC = () => {
             <Link to="/interests" className={linkClass}>
               anime
             </Link>{' '}
-            like Jujutsu Kaisen and One Piece
+            like Jujutsu Kaisen
           </li>
           <li>Playing God of War or The Last of Us</li>
           <li>
