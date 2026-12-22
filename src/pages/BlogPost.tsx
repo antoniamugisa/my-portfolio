@@ -1,9 +1,11 @@
 import React from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useParams, Navigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Clock, Share2, User } from 'lucide-react';
 import { blogPosts } from '@/data/blog';
 import { useToast } from '@/hooks/use-toast';
+import { pageTitle } from '@/lib/pageMeta';
 import ReactMarkdown, { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
@@ -127,6 +129,7 @@ const BlogPost: React.FC = () => {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
+      timeZone: 'UTC',
     }).toUpperCase();
 
   // Share functionality
@@ -158,6 +161,9 @@ const BlogPost: React.FC = () => {
 
   return (
     <div className="bg-background pt-20 md:pt-24">
+      <Helmet>
+        <title>{pageTitle(post.title)}</title>
+      </Helmet>
       {/* Article Header */}
       <article className="mx-auto w-full max-w-5xl px-6 md:px-6">
         {/* Hero Image */}

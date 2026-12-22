@@ -7,7 +7,8 @@ const Blog = () => {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
-      day: 'numeric'
+      day: 'numeric',
+      timeZone: 'UTC',
     }).toUpperCase();
   };
 

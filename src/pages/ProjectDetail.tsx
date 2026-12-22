@@ -1,8 +1,10 @@
 import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Helmet } from 'react-helmet-async';
 import { useParams, Navigate } from 'react-router-dom';
 import { projects } from '@/data/portfolio';
 import { Project } from '@/data/projects';
+import { pageTitle } from '@/lib/pageMeta';
 import { caseStudies } from '@/pages/case-studies';
 import { CaseStudyLayout } from '@/components/case-study/CaseStudyLayout';
 import { StandardCaseStudy, standardMeta } from '@/pages/case-studies/StandardCaseStudy';
@@ -90,6 +92,9 @@ const ProjectDetail = () => {
   const demoHref = project.demoUrl && /^https?:/.test(project.demoUrl) ? project.demoUrl : undefined;
   return (
     <>
+      <Helmet>
+        <title>{pageTitle(project.title)}</title>
+      </Helmet>
       <CaseStudyLayout
         project={project}
         meta={caseStudy ? caseStudy.meta : standardMeta(project)}
