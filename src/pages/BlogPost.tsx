@@ -224,7 +224,7 @@ const BlogPost: React.FC = () => {
         </div>
 
         {/* Article Content */}
-        <div className="max-w-none pb-6 text-[15px] md:text-base">
+        <div className="max-w-none [&>:last-child]:mb-0 text-[15px] md:text-base">
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             rehypePlugins={[rehypeRaw]}
