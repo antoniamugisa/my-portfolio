@@ -22,9 +22,11 @@ const Experience: React.FC = () => {
               </div>
 
               <div className="min-w-0 space-y-3">
-                <p className="font-normal text-foreground/70 leading-relaxed">
-                  {exp.description}
-                </p>
+                <ul className="list-disc space-y-2 pl-4 text-foreground/70 marker:text-foreground/40">
+                  {exp.highlights.map((highlight) => (
+                    <li key={highlight}>{highlight}</li>
+                  ))}
+                </ul>
                 <div className="flex flex-wrap gap-2 pt-1">
                   {exp.technologies.map((tech: string) => (
                     <span

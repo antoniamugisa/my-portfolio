@@ -1,125 +1,98 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Download, Github, Linkedin, Send } from 'lucide-react';
-import { XLogo } from '@/components/ui/x-logo';
+
+const linkClass =
+  'text-foreground underline underline-offset-4 decoration-foreground/30 transition-colors hover:decoration-foreground';
+
+const contactLinks = [
+  { label: 'Email', href: 'mailto:antoniamugisa@gmail.com' },
+  { label: 'Resume', href: '/resume.pdf', download: 'Antonia_Mugisa_Resume.pdf' },
+  { label: 'GitHub', href: 'https://github.com/antoniamugisa' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/antoniamugisa/' },
+  { label: 'X', href: 'https://x.com/antwomanjjj' },
+];
 
 const Hero: React.FC = () => {
   return (
     <section id="home" className="relative bg-background pt-28 md:pt-36">
-      <div className="mx-auto w-full max-w-3xl px-6 md:px-6">
-        <div className="space-y-6 text-[15px] md:text-base text-foreground/70 leading-relaxed">
-          <div>
-            <h1 className="font-normal text-foreground leading-relaxed">
-              Hi, I&apos;m Antonia.
-            </h1>
-            <p className="font-normal text-foreground leading-relaxed">Software Engineer</p>
-          </div>
+      <div className="mx-auto w-full max-w-xl px-6 text-[15px] md:text-base text-foreground/70 leading-relaxed">
+        <div className="flex items-center gap-2.5">
+          <img
+            src="/images/avatar.webp"
+            alt="Antonia as a kid, arms up and yelling"
+            width={32}
+            height={32}
+            className="h-8 w-8 rounded-md object-cover"
+          />
+          <h1 className="font-medium text-foreground">Antonia Mugisa</h1>
+        </div>
+        <p className="mt-1.5 text-foreground/60">Software engineer in Toronto</p>
 
-            <p>
-              I love shipping thoughtful, well-crafted tools, from AI systems to interfaces that feel
-              as good as they look.
-            </p>
+        <div className="mt-10 space-y-5">
+          <p>
+            I like building things people enjoy using, from AI systems to the small details that make
+            an interface feel as good as it looks.
+          </p>
+          <p>
+            Right now I&apos;m at{' '}
+            <Link to="/projects/compass-visas" className={linkClass}>
+              Compass Visas
+            </Link>
+            , building the software an immigration firm runs on. Clients upload their evidence,
+            lawyers review the case, and AI reads through long petitions and points to the exact page
+            behind everything it flags.
+          </p>
+          <p>
+            Before that, I interned at{' '}
+            <Link to="/experience" className={linkClass}>
+              Avanade
+            </Link>
+            , where I built AI search for long documents like leases. You ask a question, it finds the
+            passages that matter, and a language model writes the answer from them. I also automated
+            how software gets deployed to Azure.
+          </p>
+        </div>
 
-            <p>
-              Right now, I&apos;m building document intelligence and immigration automation at{' '}
-              <strong className="font-semibold text-foreground">Compass Visas</strong> in Toronto.
-            </p>
+        <p className="mt-10 text-foreground/60">When I&apos;m not working, I&apos;m usually:</p>
+        <ul className="mt-3 list-disc space-y-1.5 pl-5 marker:text-foreground/40">
+          <li>
+            Shooting{' '}
+            <Link to="/photos" className={linkClass}>
+              film
+            </Link>{' '}
+            of my friends, old buildings and the occasional pizza
+          </li>
+          <li>
+            Watching{' '}
+            <Link to="/interests" className={linkClass}>
+              anime
+            </Link>{' '}
+            like Jujutsu Kaisen
+          </li>
+          <li>Playing God of War or The Last of Us</li>
+          <li>
+            Making{' '}
+            <Link to="/projects" className={linkClass}>
+              side projects
+            </Link>
+            , like a Letterboxd for anime
+          </li>
+          <li>Visiting family in South Africa</li>
+        </ul>
 
-            <p>
-              At <strong className="font-semibold text-foreground">Avanade</strong>, I built a{' '}
-              <strong className="font-semibold text-foreground">RAG</strong> pipeline and an AI
-              lease document reader that cut search time to under 10 seconds.
-            </p>
-
-            <p>
-              On a <strong className="font-semibold text-foreground">Microsoft</strong> engagement, I
-              scaled Azure infra for 5,000+ legal documents a day and automated deployments with
-              Kubernetes, Docker, and Terraform.
-            </p>
-
-            <p>
-              I love playful side{' '}
-              <Link
-                to="/projects"
-                className="text-foreground underline underline-offset-2 decoration-foreground/40 hover:decoration-foreground"
-              >
-                projects
-              </Link>
-              : open-data maps, an anime diary, and tools that feel more human.
-            </p>
-
-            <p>
-              Outside of software, I&apos;m usually shooting{' '}
-              <Link
-                to="/photos"
-                className="text-foreground underline underline-offset-2 decoration-foreground/40 hover:decoration-foreground"
-              >
-                film
-              </Link>
-              , watching{' '}
-              <Link
-                to="/interests"
-                className="text-foreground underline underline-offset-2 decoration-foreground/40 hover:decoration-foreground"
-              >
-                anime
-              </Link>
-              , playing{' '}
-              <Link
-                to="/interests"
-                className="text-foreground underline underline-offset-2 decoration-foreground/40 hover:decoration-foreground"
-              >
-                games
-              </Link>
-              , or spending time with family in South Africa.
-            </p>
-          </div>
-
-          <div className="flex gap-3 pt-8">
+        <div className="mt-10 flex flex-wrap gap-x-5 gap-y-2">
+          {contactLinks.map(({ label, href, download }) => (
             <a
-              href="mailto:antoniamugisa@gmail.com"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-border transition-colors hover:bg-secondary"
-              title="Get in touch"
-              aria-label="Email"
+              key={label}
+              href={href}
+              download={download}
+              {...(href.startsWith('https:') && { target: '_blank', rel: 'noopener noreferrer' })}
+              className="py-1 text-foreground/70 transition-colors hover:text-foreground"
             >
-              <Send className="h-4 w-4 text-foreground" />
+              {label}
             </a>
-            <a
-              href="https://github.com/antoniamugisa"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-border transition-colors hover:bg-secondary"
-              aria-label="GitHub"
-            >
-              <Github className="h-4 w-4 text-foreground" />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/antoniamugisa/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-border transition-colors hover:bg-secondary"
-              aria-label="LinkedIn"
-            >
-              <Linkedin className="h-4 w-4 text-foreground" />
-            </a>
-            <a
-              href="https://x.com/antwomanjjj"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-border transition-colors hover:bg-secondary"
-              aria-label="X"
-            >
-              <XLogo className="h-4 w-4 text-foreground" />
-            </a>
-            <a
-              href="/resume.pdf"
-              download="Antonia_Mugisa_Resume.pdf"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-border transition-colors hover:bg-secondary"
-              title="Download resume"
-              aria-label="Download resume"
-            >
-              <Download className="h-4 w-4 text-foreground" />
-            </a>
-          </div>
+          ))}
+        </div>
       </div>
     </section>
   );

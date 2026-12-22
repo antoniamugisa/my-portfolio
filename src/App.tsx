@@ -11,7 +11,6 @@ import VersionMark from "./components/VersionMark";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Preloader from "./components/Preloader";
-import TitanStrip from "./components/titans/TitanStrip";
 import ReactGA from 'react-ga4';
 import { Helmet, HelmetProvider } from 'react-helmet-async';
 
@@ -223,18 +222,12 @@ const AppContent = () => {
       <Toaster />
       <Sonner />
       {isLoading && <Preloader />}
-      <div className={`flex flex-col ${location.pathname === '/photos' ? 'h-dvh' : 'min-h-svh'} bg-background text-foreground transition-opacity duration-300 ${
+      <div className={`flex flex-col ${location.pathname === '/photos' ? 'h-dvh' : 'min-h-svh pb-16 md:pb-24'} bg-background text-foreground transition-opacity duration-300 ${
         isLoading ? 'opacity-0' : 'opacity-100'
       }`}>
         <Navigation />
         <VersionMark />
         <PersistentPages />
-        {/* the titan town closes out every page but Photos, whose canvas fills the screen */}
-        {location.pathname !== '/photos' && (
-          <div className="mt-auto pt-4">
-            <TitanStrip />
-          </div>
-        )}
       </div>
     </>
   );

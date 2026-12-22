@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
+import { playSound } from '@/lib/sounds';
 
 const routePrefetchers: Record<string, () => Promise<unknown>> = {
   '/experience': () => import('../pages/Experience'),
@@ -84,6 +85,7 @@ const Navigation = () => {
         <div className="flex items-center gap-1 rounded-full border border-border/60 bg-background/80 px-2 py-1.5 shadow-sm backdrop-blur-md">
           <Link
             to="/"
+            onClick={() => playSound('menu')}
             className={`${linkClass(isAboutActive)} font-bold tracking-tight`}
             aria-label="About"
           >
@@ -94,6 +96,7 @@ const Navigation = () => {
             <Link
               key={item.path}
               to={item.path}
+              onClick={() => playSound('menu')}
               className={linkClass(isItemActive(item.path))}
               onMouseEnter={() => prefetchRoute(item.path)}
               onFocus={() => prefetchRoute(item.path)}
@@ -113,6 +116,7 @@ const Navigation = () => {
         <div className="flex items-center justify-between rounded-full border border-border/60 bg-background/80 px-1 py-1 shadow-sm backdrop-blur-md">
           <Link
             to="/"
+            onClick={() => playSound('menu')}
             className={`${mobileLinkClass(isAboutActive)} font-bold`}
             aria-label="About"
           >
@@ -123,6 +127,7 @@ const Navigation = () => {
             <Link
               key={item.path}
               to={item.path}
+              onClick={() => playSound('menu')}
               className={mobileLinkClass(isItemActive(item.path))}
               onTouchStart={() => prefetchRoute(item.path)}
               onFocus={() => prefetchRoute(item.path)}

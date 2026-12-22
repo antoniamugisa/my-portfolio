@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { blogPosts } from '@/data/blog';
+import { playSound } from '@/lib/sounds';
 
 const Blog = () => {
   const formatDate = (dateString: string) => {
@@ -22,7 +23,7 @@ const Blog = () => {
           <div className="grid md:grid-cols-2 gap-6 md:gap-8">
             {blogPosts.map((post, index) => (
               <div key={post.id} className="py-px">
-                <Link to={`/blog/${post.id}`}>
+                <Link to={`/blog/${post.id}`} onClick={() => playSound('essay')}>
                   <div
                     className="group relative h-64 md:h-72 rounded-lg overflow-hidden cursor-pointer transition-transform duration-300 hover:scale-[1.02]"
                     style={{ animationDelay: `${index * 100}ms` }}
