@@ -175,9 +175,9 @@ const dist = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /**
  * Empty sky at the top of the drawing, left out of the layout height. It's no
- * more than the gap above the highest cloud, so nothing overlaps the content.
+ * more than the gap above the highest cloud or bird, so nothing overlaps the content.
  */
-export const sky = (sim: { k: number }) => (sim.k < 1 ? 14 : 22);
+export const sky = (sim: { k: number }) => (sim.k < 1 ? 28 : 44);
 
 const dims = (W: number) => {
   const small = W < 640;

@@ -220,7 +220,7 @@ const AppContent = () => {
         <PersistentPages />
         {/* the titan town closes out every page but Photos, whose canvas fills the screen */}
         {location.pathname !== '/photos' && (
-          <div className="mt-auto pt-12 md:pt-11">
+          <div className="mt-auto pt-4">
             <TitanStrip />
           </div>
         )}

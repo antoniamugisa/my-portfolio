@@ -146,7 +146,7 @@ const TitanStrip: React.FC = () => {
       ref={wrapRef}
       aria-hidden="true"
       className="aot-scene pointer-events-none relative w-full select-none overflow-x-clip"
-      // a sliver of empty sky above the highest cloud is left out of the layout
+      // the empty sky above the highest cloud is left out of the layout
       style={{ height: H - sky(sim) }}
     >
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="absolute bottom-0 left-0 block overflow-visible">

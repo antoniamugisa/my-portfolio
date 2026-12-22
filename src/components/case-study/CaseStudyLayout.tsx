@@ -100,7 +100,7 @@ export function CaseStudyLayout({ project, meta, onOpenDemo, demoHref, children 
             </div>
           </div>
 
-          <div ref={bodyRef} className="case-study-body pt-10 pb-6">
+          <div ref={bodyRef} className="case-study-body pt-10 [&>:last-child]:mb-0">
             <div className="lg:hidden">
               <TableOfContentsCompact containerRef={bodyRef} />
             </div>
