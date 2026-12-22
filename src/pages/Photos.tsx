@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { X, Compass } from 'lucide-react';
 import { photos } from '@/data/photos';
 import type { Photo } from '@/data/photos/types';
+import { playSound } from '@/lib/sounds';
 
 /** Grid cells per mega-tile (5×5). */
 const TILE_MACRO = 5;
@@ -247,6 +248,7 @@ const Photos = () => {
       skipPhotoOpenRef.current = false;
       return;
     }
+    playSound('photo');
     setSelectedPhoto(id);
   }, []);
 
@@ -368,6 +370,7 @@ const Photos = () => {
 
     const onPointerDown = (e: PointerEvent) => {
       if (e.button !== 0) return;
+      skipPhotoOpenRef.current = false;
       stopInertia();
       if (animationRef.current) {
         cancelAnimationFrame(animationRef.current);

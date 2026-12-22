@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { projects } from '@/data/portfolio';
+import { playSound } from '@/lib/sounds';
 
 function PreviewVideo({
   src,
@@ -92,6 +93,7 @@ const Projects = () => {
               <Link
                 key={project.id}
                 to={`/projects/${project.id}`}
+                onClick={() => playSound('project')}
                 className="group block"
               >
                 <div

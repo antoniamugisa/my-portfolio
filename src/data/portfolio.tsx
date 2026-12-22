@@ -5,24 +5,37 @@ export const experiences = [
     position: "Software Engineer",
     duration: "Oct 2025 - Present",
     location: "Toronto, ON",
-    description: "Engineered document processing solutions using RAG and vector embeddings, optimized client workflows, and resolved critical system issues to improve operational efficiency.",
-    technologies: ["RAG", "Vector Embeddings"]
+    highlights: [
+      "Build and ship the firm's case management platform, used daily by 100+ clients across 200 cases: four portals, 80 screens and 84 tables in about 184,000 lines of TypeScript.",
+      "Built AI petition review on the Claude API. It reads long PDFs in chunks and backs every finding with a verified quote linked to its source page.",
+      "Built an extraction pipeline across OpenAI and Claude models that pulls structured roles and metrics from client resumes and meeting notes.",
+      "Designed the permissions that keep an employer to its own part of a client's case, and a model that lets returning clients open a new case without touching the one already filed.",
+      "Reworked how clients submit documents, cutting the lawyers' sorting time by 40% and saving 35 hours of manual review a week.",
+    ],
+    technologies: ["TypeScript", "React", "Express", "Supabase Postgres", "Claude API", "OpenAI API", "Vercel", "PostHog"]
   },
   {
     company: "Avanade",
     position: "Software Engineer Intern",
     duration: "May 2024 - Aug 2024",
     location: "Halifax, NS",
-    description: "Designed and deployed high-accuracy AI solutions by integrating Azure Cognitive Search, OpenAI LLMs, and Azure Form Recognizer into a Retrieval-Augmented Generation pipeline, reducing search time to under 10 seconds and achieving up to 95% QA accuracy.",
-    technologies: ["LLMs", "Terraform", "Docker"]
+    highlights: [
+      "Prototyped a Retrieval-Augmented Generation (RAG) pipeline with Azure Cognitive Search and OpenAI models that answers questions from complex datasets.",
+      "Tuned its embedding models and retrieval, raising answer accuracy from 80% to 95% across 25+ benchmark tests.",
+      "Built an AI lease document reader that cut search time from minutes to under 10 seconds.",
+    ],
+    technologies: ["Python", "RAG", "OpenAI API", "Azure Cognitive Search", "Azure Form Recognizer", "Azure Functions"]
   },
   {
     company: "Avanade",
     position: "Software Engineer Intern",
     duration: "May 2023 - Aug 2023",
     location: "Halifax, NS",
-    description: "Supported the migration of legacy services to Azure, optimized infrastructure for performance, and automated deployments to enhance scalability and security for Microsoft.",
-    technologies: ["Azure", "Kubernetes"]
+    highlights: [
+      "Automated deployments, taking them from 2 hours to under 15 minutes with a 99.5% success rate.",
+      "Managed the Azure compute, storage and networking behind 5,000+ legal documents a day, increasing scalability by 35% at 99.8% uptime.",
+    ],
+    technologies: ["Azure", "Kubernetes", "Docker", "Terraform", "PowerShell"]
   }
 ];
 
