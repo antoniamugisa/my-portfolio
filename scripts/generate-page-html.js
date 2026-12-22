@@ -24,12 +24,13 @@ async function loadSiteData() {
     resolve: { alias: { '@': path.join(root, 'src') } },
   });
   try {
-    const [{ projects }, { blogPosts }, { listPages, pageTitle }] = await Promise.all([
+    const [{ projects }, { companies }, { blogPosts }, { listPages, pageTitle }] = await Promise.all([
       server.ssrLoadModule('/src/data/projects/index.ts'),
+      server.ssrLoadModule('/src/data/experience.ts'),
       server.ssrLoadModule('/src/data/blog/index.ts'),
       server.ssrLoadModule('/src/lib/pageMeta.ts'),
     ]);
-    return { projects, blogPosts, listPages, pageTitle };
+    return { projects, companies, blogPosts, listPages, pageTitle };
   } finally {
     await server.close();
   }
@@ -70,11 +71,17 @@ function renderPage(template, { path: pagePath, title, description, image, type 
   );
 }
 
-const { projects, blogPosts, listPages, pageTitle } = await loadSiteData();
+const { projects, companies, blogPosts, listPages, pageTitle } = await loadSiteData();
 
 /** @type {import('../src/lib/pageMeta').PageMeta[]} */
 const pages = [
   ...listPages,
+  ...companies.map(({ id, name, intro }) => ({
+    path: `/experience/${id}`,
+    title: pageTitle(name),
+    description: intro,
+    image: previewImage(`experience-${id}`),
+  })),
   ...projects.map(({ id, title, description }) => ({
     path: `/projects/${id}`,
     title: pageTitle(title),

@@ -14,8 +14,8 @@ const contactLinks = [
 
 const Hero: React.FC = () => {
   return (
-    <section id="home" className="relative bg-background pt-28 md:pt-36">
-      <div className="mx-auto w-full max-w-xl px-6 text-[15px] md:text-base text-foreground/70 leading-relaxed">
+    <section id="home" className="relative bg-background pt-28 md:pt-32">
+      <div className="mx-auto w-full max-w-3xl px-6 text-[15px] md:text-base text-foreground/70 leading-relaxed">
         <div className="flex items-center gap-2.5">
           <img
             src="/images/avatar.webp"
@@ -28,7 +28,7 @@ const Hero: React.FC = () => {
         </div>
         <p className="mt-1.5 text-foreground/60">Software engineer in Toronto</p>
 
-        <div className="mt-10 space-y-5">
+        <div className="mt-8 space-y-4">
           <p>
             You can always tell when someone cared about what they made. It&apos;s why I love film,
             where every frame is somebody&apos;s decision, and it&apos;s what I want people to feel when
@@ -45,7 +45,7 @@ const Hero: React.FC = () => {
           </p>
           <p>
             Before that, I interned at{' '}
-            <Link to="/experience" className={linkClass}>
+            <Link to="/experience/avanade" className={linkClass}>
               Avanade
             </Link>
             , where I built AI search for long documents like leases. You ask a question, it finds the
@@ -54,8 +54,8 @@ const Hero: React.FC = () => {
           </p>
         </div>
 
-        <p className="mt-10 text-foreground/60">When I&apos;m not working, I&apos;m usually:</p>
-        <ul className="mt-3 list-disc space-y-1.5 pl-5 marker:text-foreground/40">
+        <p className="mt-8 text-foreground/60">When I&apos;m not working, I&apos;m usually:</p>
+        <ul className="mt-3 list-disc space-y-1 pl-5 marker:text-foreground/40">
           <li>
             Shooting{' '}
             <Link to="/photos" className={linkClass}>
@@ -81,7 +81,7 @@ const Hero: React.FC = () => {
           <li>Visiting family in South Africa</li>
         </ul>
 
-        <div className="mt-10 flex flex-wrap gap-x-5 gap-y-2">
+        <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2">
           {contactLinks.map(({ label, href, download }) => (
             <a
               key={label}
