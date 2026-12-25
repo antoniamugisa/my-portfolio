@@ -77,7 +77,7 @@ export const SongList = ({ songs, heading, className }: { songs: Song[]; heading
         {heading}
         <OpenSpotify />
       </div>
-      <ul className="-mx-2 mt-8 min-h-0 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-contain [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-foreground/15 [&::-webkit-scrollbar]:w-1">
+      <ul className="-mx-2 mt-[62px] min-h-0 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-contain [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-foreground/15 [&::-webkit-scrollbar]:w-1">
         {songs.map(({ id, title, artist, image, url, playing }) => (
           <li key={id} className="h-[12.5%] snap-start">
             <a

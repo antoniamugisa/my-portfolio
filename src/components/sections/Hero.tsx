@@ -76,17 +76,15 @@ const Hero: React.FC = () => {
             height={32}
             className="h-8 w-8 rounded-md object-cover"
           />
-          <div className="flex flex-wrap items-baseline gap-x-2.5">
-            <h1 className="font-medium text-foreground">Antonia Mugisa</h1>
-            <p className="text-foreground/60">
-              Software engineer in{' '}
-              <span className="whitespace-nowrap">
-                Toronto
-                <Flag src="/images/flags/canada.svg" />
-              </span>
-            </p>
-          </div>
+          <h1 className="font-medium text-foreground">Antonia Mugisa</h1>
         </div>
+        <p className="mt-1.5 text-foreground/60">
+          Software engineer in{' '}
+          <span className="whitespace-nowrap">
+            Toronto
+            <Flag src="/images/flags/canada.svg" />
+          </span>
+        </p>
 
         <div className="mt-8 md:mt-[38px] space-y-4">
           <p>
