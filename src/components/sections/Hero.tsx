@@ -86,7 +86,7 @@ const Hero = () => {
             they use something I built.
           </p>
           <p>
-            Right now I&apos;m at{' '}
+            I&apos;m at{' '}
             <span className="whitespace-nowrap">
               <CompanyLogo src="/images/experience/compass-visas-logo.webp" />
               <Link to="/projects/compass-visas" className={linkClass}>
@@ -98,7 +98,7 @@ const Hero = () => {
             it flags.
           </p>
           <p>
-            Before that, I spent two summers at{' '}
+            I spent two summers at{' '}
             <span className="whitespace-nowrap">
               <CompanyLogo src="/images/experience/avanade-logo.webp" />
               <Link to="/experience/avanade" className={linkClass}>
@@ -118,7 +118,7 @@ const Hero = () => {
             <Link to="/photos" className={linkClass}>
               film
             </Link>{' '}
-            of my friends, old buildings and the occasional pizza
+            of my life and the people in it
           </li>
           <li>
             Making{' '}
@@ -138,7 +138,7 @@ const Hero = () => {
             <Link to="/blog" className={linkClass}>
               Writing
             </Link>{' '}
-            about tech, life, and everything in between
+            out my thoughts and ideas
           </li>
           <li>
             Watching{' '}
