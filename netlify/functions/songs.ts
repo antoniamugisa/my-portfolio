@@ -82,7 +82,7 @@ const toSong = (track: Track, playing: boolean) => ({
 const isSong = (track?: Track | null): track is Track =>
   !!track && track.type === 'track' && !track.is_local && !!track.id && !!track.external_urls.spotify;
 
-export default async () => {
+export default async (req: Request) => {
   try {
     if (await isPaused()) return new Response('Songs are unavailable', { status: 503, headers: HEADERS });
     const token = await getAccessToken();
@@ -91,6 +91,16 @@ export default async () => {
     // 204 means nothing is open; is_playing is false when a song is paused.
     const now = await ask('/me/player/currently-playing', token);
     const current = now.status === 204 ? null : await now.json();
+    // TEMPORARY: timings for working out why "playing now" sticks, on the test version only
+    if (new URL(req.url).hostname.startsWith('deploy-preview') && new URL(req.url).searchParams.has('timing')) {
+      const last = await (await ask('/me/player/recently-played?limit=5', token)).json();
+      return Response.json({
+        now: Date.now(), status: now.status, is_playing: current?.is_playing, timestamp: current?.timestamp,
+        progress_ms: current?.progress_ms, duration_ms: current?.item?.duration_ms, name: current?.item?.name,
+        type: current?.currently_playing_type, spotifyDate: now.headers.get('date'), cache: now.headers.get('cache-control'), age: now.headers.get('age'),
+        last: last.items.map((i: { played_at: string; track: { name: string; duration_ms: number } }) => [i.track.name, i.played_at, i.track.duration_ms]),
+      }, { headers: { 'Cache-Control': 'no-store' } });
+    }
     const playing: Track | null = current?.is_playing && isSong(current.item) ? current.item : null;
 
     // Songs on repeat are shown once.
