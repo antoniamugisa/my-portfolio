@@ -7,6 +7,7 @@ export const REDIRECT_URI = 'https://antoniamugisa.com/api/spotify/callback';
 export type Connection = { ownerId: string; refreshToken?: string };
 
 const KEY = 'connection';
+const PAUSE_KEY = 'paused-until';
 const store = () => getStore({ name: 'spotify', consistency: 'strong' });
 
 export const readConnection = async () => {
@@ -17,6 +18,20 @@ export const readConnection = async () => {
 /** With an etag, saves only if nothing else has changed the connection since it was read. */
 export const saveConnection = (connection: Connection, etag?: string) =>
   store().setJSON(KEY, connection, etag ? { onlyIfMatch: etag } : {});
+
+/** True while Spotify has told us to stop asking. Saved, so every copy of the functions waits. */
+export const isPaused = async () => {
+  const until = await store().get(PAUSE_KEY, { type: 'json' });
+  return typeof until === 'number' && until > Date.now();
+};
+
+/** After a 429, waits as long as Spotify says: seconds for a burst, much longer for a used-up quota. */
+export const pauseFor = async (res: Response) => {
+  const seconds = Number(res.headers.get('retry-after')) || 60;
+  await store().setJSON(PAUSE_KEY, Date.now() + seconds * 1000);
+  const { error } = await res.json().catch(() => ({ error: undefined }));
+  console.error(`spotify: ${error?.reason ?? 'rate limited'}, waiting ${seconds} seconds`);
+};
 
 export const spotifyApp = () => {
   const id = process.env.SPOTIFY_CLIENT_ID;

@@ -8,6 +8,9 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
+    /* From the menu to the first line of text on the main pages and each project and company, on wider screens */
+    --under-menu: 49px;
+
     /* Custom color palette */
     --background: 0 0% 100%; /* #f2efe9 - warm off-white */
     --foreground: 0 0% 15%; /* #262626 - dark gray */

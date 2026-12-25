@@ -76,7 +76,7 @@ const Projects = () => {
   let videoOrder = 0;
 
   return (
-    <div className="bg-background pt-20 md:pt-24 flex flex-col">
+    <div className="bg-background pt-20 md:pt-[calc(var(--under-menu)+27px)] flex flex-col">
       <div className="mx-auto w-full max-w-5xl px-6 md:px-6 flex-grow">
         <section className="pt-8 md:pt-12 text-[15px] md:text-base leading-relaxed">
           <p className="mb-6 max-w-2xl text-foreground/70">

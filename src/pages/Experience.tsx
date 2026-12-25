@@ -4,7 +4,7 @@ import { companies } from '@/data/experience';
 import { playSound } from '@/lib/sounds';
 
 const Experience = () => (
-  <div className="bg-background pt-20 md:pt-24 flex flex-col">
+  <div className="bg-background pt-20 md:pt-[calc(var(--under-menu)+27px)] flex flex-col">
     <div className="mx-auto w-full max-w-3xl px-6 flex-grow">
       <section className="pt-8 md:pt-12 text-[15px] md:text-base leading-relaxed">
         <p className="mb-8 text-foreground/70">Where I&apos;ve worked and what I did there.</p>

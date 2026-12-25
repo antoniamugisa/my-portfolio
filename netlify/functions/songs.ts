@@ -1,4 +1,4 @@
-import { readConnection, requestTokens, saveConnection, spotifyApp, spotifyGet } from '../lib/spotify';
+import { isPaused, pauseFor, readConnection, requestTokens, saveConnection, spotifyApp, spotifyGet } from '../lib/spotify';
 
 /** The song I'm playing now, then the ones I played last, from Spotify. */
 
@@ -15,14 +15,35 @@ type Track = {
   external_urls: { spotify?: string };
 };
 
-// Netlify keeps each answer for 15 seconds, so many visitors still make one request to Spotify.
+// Netlify keeps each answer for 20 seconds, as often as the page asks, so many visitors still make one request to Spotify.
 const HEADERS = {
   'Cache-Control': 'public, max-age=0, must-revalidate',
-  'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=15',
+  'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=20',
 };
 
 /** Reused while this function stays warm. */
 let access: { token: string; from: string; expiresAt: number } | null = null;
+
+/** Reused until the song changes, since what I played last only changes then. Never kept for long. */
+const RECENT_MS = 2 * 60_000;
+let recent: { tracks: Track[]; during: string | null; fetchedAt: number } | null = null;
+
+const ask = async (path: string, token: string) => {
+  const res = await spotifyGet(path, token);
+  if (res.ok) return res;
+  if (res.status === 401) access = null;
+  if (res.status === 429) await pauseFor(res);
+  const hint = res.status === 403 ? ' (is the app owner on Premium, and on the app\'s user list?)' : '';
+  throw new Error(`Spotify answered ${res.status}${hint}`);
+};
+
+const getRecent = async (token: string, during: string | null) => {
+  if (!recent || recent.during !== during || Date.now() - recent.fetchedAt > RECENT_MS) {
+    const { items = [] } = await (await ask('/me/player/recently-played?limit=50', token)).json();
+    recent = { tracks: items.map((item: { track: Track }) => item.track), during, fetchedAt: Date.now() };
+  }
+  return recent.tracks;
+};
 
 /** Null when Spotify isn't connected, or its sign-in has run out. */
 const getAccessToken = async (): Promise<string | null> => {
@@ -63,24 +84,19 @@ const isSong = (track?: Track | null): track is Track =>
 
 export default async () => {
   try {
+    if (await isPaused()) return new Response('Songs are unavailable', { status: 503, headers: HEADERS });
     const token = await getAccessToken();
     if (!token) return Response.json({ songs: [] }, { headers: HEADERS });
 
-    const [now, recent] = await Promise.all([
-      spotifyGet('/me/player/currently-playing', token),
-      spotifyGet('/me/player/recently-played?limit=50', token),
-    ]);
-    if (now.status === 401 || recent.status === 401) access = null;
-    if (!now.ok || !recent.ok) throw new Error(`Spotify answered ${now.status} and ${recent.status}`);
-
     // 204 means nothing is open; is_playing is false when a song is paused.
+    const now = await ask('/me/player/currently-playing', token);
     const current = now.status === 204 ? null : await now.json();
-    const played: { track: Track }[] = (await recent.json()).items ?? [];
+    const playing: Track | null = current?.is_playing && isSong(current.item) ? current.item : null;
 
     // Songs on repeat are shown once.
     const songs = new Map<string, ReturnType<typeof toSong>>();
-    if (current?.is_playing && isSong(current.item)) songs.set(current.item.id as string, toSong(current.item, true));
-    for (const { track } of played) {
+    if (playing) songs.set(playing.id as string, toSong(playing, true));
+    for (const track of await getRecent(token, playing?.id ?? null)) {
       if (isSong(track) && !songs.has(track.id as string)) songs.set(track.id as string, toSong(track, false));
     }
     return Response.json({ songs: [...songs.values()].slice(0, LIMIT) }, { headers: HEADERS });

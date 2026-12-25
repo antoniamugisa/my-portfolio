@@ -1,5 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { SongList, SongsRow } from '@/components/SongsRow';
+import { useSongs } from '@/hooks/use-songs';
 
 const linkClass =
   'text-foreground underline underline-offset-4 decoration-foreground/30 transition-colors hover:decoration-foreground';
@@ -55,9 +57,17 @@ const contactLinks = [
 ];
 
 const Hero: React.FC = () => {
+  const songs = useSongs('/');
+  const songsHeading = 'font-normal text-foreground/60';
+
   return (
-    <section id="home" className="relative bg-background pt-28 md:pt-32">
-      <div className="mx-auto w-full max-w-3xl px-6 text-[15px] md:text-base text-foreground/70 leading-relaxed">
+    <section id="home" className="relative bg-background pt-28 md:pt-[calc(var(--under-menu)+71px)]">
+      <div
+        className={`mx-auto w-full max-w-3xl px-6 text-[15px] md:text-base text-foreground/70 leading-relaxed ${
+          songs.length > 0 ? 'xl:grid xl:max-w-[69rem] xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-x-14' : ''
+        }`}
+      >
+        <div className="min-w-0">
         <div className="flex items-center gap-2.5">
           <img
             src="/images/avatar.webp"
@@ -66,17 +76,19 @@ const Hero: React.FC = () => {
             height={32}
             className="h-8 w-8 rounded-md object-cover"
           />
-          <h1 className="font-medium text-foreground">Antonia Mugisa</h1>
+          <div className="flex flex-wrap items-baseline gap-x-2.5">
+            <h1 className="font-medium text-foreground">Antonia Mugisa</h1>
+            <p className="text-foreground/60">
+              Software engineer in{' '}
+              <span className="whitespace-nowrap">
+                Toronto
+                <Flag src="/images/flags/canada.svg" />
+              </span>
+            </p>
+          </div>
         </div>
-        <p className="mt-1.5 text-foreground/60">
-          Software engineer in{' '}
-          <span className="whitespace-nowrap">
-            Toronto
-            <Flag src="/images/flags/canada.svg" />
-          </span>
-        </p>
 
-        <div className="mt-8 space-y-4">
+        <div className="mt-8 md:mt-[38px] space-y-4">
           <p>
             You can always tell when someone cared about what they made. It&apos;s why I love film,
             where every frame is somebody&apos;s decision, and it&apos;s what I want people to feel when
@@ -108,7 +120,7 @@ const Hero: React.FC = () => {
           </p>
         </div>
 
-        <p className="mt-8 text-foreground/60">When I&apos;m not working, I&apos;m usually:</p>
+        <p className="mt-8 md:mt-[38px] text-foreground/60">When I&apos;m not working, I&apos;m usually:</p>
         <ul className="mt-3 list-disc space-y-1 pl-5 marker:text-foreground/40">
           <li>
             Shooting{' '}
@@ -124,13 +136,25 @@ const Hero: React.FC = () => {
             </Link>{' '}
             like Jujutsu Kaisen
           </li>
-          <li>Playing God of War or The Last of Us</li>
+          <li>
+            <Link to="/blog" className={linkClass}>
+              Writing
+            </Link>{' '}
+            down my thoughts on AI and how things change
+          </li>
           <li>
             Making{' '}
             <Link to="/projects" className={linkClass}>
               side projects
             </Link>
-            , like a Letterboxd for anime
+            , like{' '}
+            <Link to="/projects/bike-share-toronto" className={linkClass}>
+              a map of 23 million Toronto bike rides
+            </Link>{' '}
+            and{' '}
+            <Link to="/projects/anidojo" className={linkClass}>
+              a Letterboxd for anime
+            </Link>
           </li>
           <li>
             Visiting family in{' '}
@@ -141,7 +165,7 @@ const Hero: React.FC = () => {
           </li>
         </ul>
 
-        <div className="mt-8 flex flex-wrap gap-x-2.5 gap-y-2 sm:gap-x-5">
+        <div className="mt-8 md:mt-[38px] flex flex-wrap gap-x-2.5 gap-y-2 sm:gap-x-5">
           {contactLinks.map(({ label, href, download, icon }) => (
             <a
               key={label}
@@ -155,6 +179,15 @@ const Hero: React.FC = () => {
             </a>
           ))}
         </div>
+
+        <SongsRow songs={songs} heading={<h2 className={songsHeading}>What I&apos;m listening to:</h2>} className="mt-8 md:mt-[38px] xl:hidden" />
+        </div>
+        {/* where there's room, a playlist beside the text and exactly as tall, instead of the row under it */}
+        {songs.length > 0 && (
+          <div className="relative hidden xl:block">
+            <SongList songs={songs} heading={<h2 className={songsHeading}>Listening to</h2>} className="absolute inset-0" />
+          </div>
+        )}
       </div>
     </section>
   );

@@ -31,7 +31,7 @@ const CompanyDetail = () => {
   const [leadPhoto, ...morePhotos] = company.photos;
 
   return (
-    <div className="bg-background pt-20 md:pt-24">
+    <div className="bg-background pt-20 md:pt-[calc(var(--under-menu)+27px)]">
       <Helmet>
         <title>{pageTitle(company.name)}</title>
       </Helmet>
