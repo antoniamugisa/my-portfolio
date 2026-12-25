@@ -47,15 +47,23 @@ function useHiddenWhileScrollingDown(): boolean {
   return hidden;
 }
 
-/** The home link: Antonia's photo, ringed while the home page is open. */
+/*
+ * Menu measurements. Items are fully round and 32px tall (28px on phones, so short labels still look like pills),
+ * inside a bar with 6px of padding, so the bar's curve runs parallel to theirs. On desktop they also sit 6px apart.
+ * The keyboard focus outline reaches 3px out, half that gap, so it never touches a neighbour.
+ * On phones each label's tap area extends to the full height of the bar.
+ */
+const focusClass = 'outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring';
+
+/** The home link: Antonia's photo, ringed while the home page is open. The ring is drawn inside its size, so nothing shifts. */
 const HomePhoto = ({ active, className }: { active: boolean; className: string }) => (
   <img
     src="/images/avatar.webp"
     alt=""
-    width={28}
-    height={28}
-    className={`max-w-none rounded-full object-cover ring-offset-2 ring-offset-background transition-shadow ${className} ${
-      active ? 'ring-2 ring-foreground' : 'hover:ring-2 hover:ring-foreground/30'
+    width={32}
+    height={32}
+    className={`max-w-none rounded-full border-2 object-cover p-px transition-colors ${className} ${
+      active ? 'border-foreground' : 'border-transparent hover:border-foreground/25'
     }`}
   />
 );
@@ -85,24 +93,24 @@ const Navigation = () => {
       : 'text-foreground/70 hover:text-foreground hover:bg-muted/60';
 
   const linkClass = (active: boolean) =>
-    `whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${activeClass(active)}`;
+    `flex h-8 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors ${focusClass} ${activeClass(active)}`;
 
   // Sized so the photo, five labels and the theme toggle fit across a 320px screen.
   const mobileLinkClass = (active: boolean) =>
-    `flex h-8 items-center whitespace-nowrap rounded-full px-1 text-[11px] font-medium tracking-tight transition-colors min-[375px]:px-1.5 min-[375px]:text-xs ${activeClass(active)}`;
+    `relative flex h-7 items-center whitespace-nowrap rounded-full px-1 text-[11px] before:absolute before:inset-x-0 before:-inset-y-1.5 font-medium tracking-tight transition-colors min-[375px]:px-1.5 min-[375px]:text-xs ${focusClass} ${activeClass(active)}`;
 
   return (
     <>
       {/* Desktop centered pill navigation */}
       <nav className={`hidden md:flex fixed top-8 left-1/2 z-50 -translate-x-1/2 ${hideClass}`}>
-        <div className="flex items-center gap-1 rounded-full border border-border/60 bg-background/80 px-2 py-1.5 shadow-sm backdrop-blur-md">
+        <div className="flex items-center gap-1.5 rounded-full border border-border/60 bg-background/80 p-1.5 shadow-sm backdrop-blur-md">
           <Link
             to="/"
             onClick={() => playSound('menu')}
-            className="mx-1 shrink-0 rounded-full"
+            className={`mr-1 shrink-0 rounded-full ${focusClass}`}
             aria-label="Home"
           >
-            <HomePhoto active={isHomeActive} className="h-7 w-7" />
+            <HomePhoto active={isHomeActive} className="h-8 w-8" />
           </Link>
 
           {navItems.map((item) => (
@@ -118,22 +126,21 @@ const Navigation = () => {
             </Link>
           ))}
 
-          <div className="ml-1 flex items-center border-l border-border/50 pl-1">
-            <ThemeToggle />
-          </div>
+          <span className="h-4 w-px bg-border" aria-hidden />
+          <ThemeToggle className={`h-8 w-8 ${focusClass}`} />
         </div>
       </nav>
 
       {/* Mobile centered pill navigation */}
       <nav className={`md:hidden fixed top-5 left-1/2 z-50 w-[calc(100%-2.5rem)] max-w-md -translate-x-1/2 pt-safe ${hideClass}`}>
-        <div className="flex items-center justify-between rounded-full border border-border/60 bg-background/80 px-1 py-1 shadow-sm backdrop-blur-md">
+        <div className="flex items-center justify-between rounded-full border border-border/60 bg-background/80 p-1.5 shadow-sm backdrop-blur-md">
           <Link
             to="/"
             onClick={() => playSound('menu')}
-            className="mx-0.5 shrink-0 rounded-full min-[375px]:mx-1"
+            className={`shrink-0 rounded-full ${focusClass}`}
             aria-label="Home"
           >
-            <HomePhoto active={isHomeActive} className="h-5 w-5 min-[375px]:h-6 min-[375px]:w-6" />
+            <HomePhoto active={isHomeActive} className="h-6 w-6 min-[375px]:h-7 min-[375px]:w-7" />
           </Link>
 
           {navItems.map((item) => (
@@ -149,9 +156,8 @@ const Navigation = () => {
             </Link>
           ))}
 
-          <div className="flex items-center border-l border-border/50 pl-0.5">
-            <ThemeToggle />
-          </div>
+          <span className="h-4 w-px bg-border" aria-hidden />
+          <ThemeToggle className={`h-7 w-7 ${focusClass}`} />
         </div>
       </nav>
     </>
