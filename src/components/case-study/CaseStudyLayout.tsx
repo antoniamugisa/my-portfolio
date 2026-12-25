@@ -1,6 +1,5 @@
-import React, { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { ExternalLink, Github, Play } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import type { Project } from '@/data/projects';
 import { TableOfContents, TableOfContentsCompact } from './TableOfContents';
 
@@ -10,7 +9,7 @@ export type CaseStudyMeta = {
   timeline: string;
   /** Shorter than the project's full technology list: what someone skimming should know. */
   stack: string[];
-  overview: React.ReactNode;
+  overview: ReactNode;
 };
 
 type CaseStudyLayoutProps = {
@@ -20,7 +19,7 @@ type CaseStudyLayoutProps = {
   onOpenDemo?: () => void;
   /** External live demo, opened in a new tab. */
   demoHref?: string;
-  children: React.ReactNode;
+  children: ReactNode;
 };
 
 /**
@@ -150,6 +149,11 @@ function HeroMedia({ project }: { project: Project }) {
   return <img className="aspect-[16/9] w-full object-cover" src={project.image} alt="" />;
 }
 
+const buttonClass =
+  'inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 text-sm font-medium ring-offset-background transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0';
+const outlineButton = `${buttonClass} border border-input bg-background hover:border-primary/50 hover:bg-accent hover:text-accent-foreground`;
+const solidButton = `${buttonClass} bg-primary text-primary-foreground shadow-md hover:bg-primary/90 hover:shadow-glow`;
+
 /** Code and Live Demo buttons; renders nothing when the project has neither. */
 function ProjectLinks({
   project,
@@ -167,26 +171,22 @@ function ProjectLinks({
   return (
     <div className={`flex-wrap items-center gap-2 ${className}`}>
       {hasCode && (
-        <Button variant="outline" size="sm" asChild>
-          <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
-            <Github className="mr-1.5 h-4 w-4" aria-hidden />
-            Code
-          </a>
-        </Button>
+        <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className={outlineButton}>
+          <Github className="mr-1.5 h-4 w-4" aria-hidden />
+          Code
+        </a>
       )}
       {onOpenDemo && (
-        <Button size="sm" className="bg-primary transition-all duration-300 hover:shadow-glow" onClick={onOpenDemo}>
+        <button type="button" className={solidButton} onClick={onOpenDemo}>
           <Play className="mr-1.5 h-4 w-4" aria-hidden />
           Live Demo
-        </Button>
+        </button>
       )}
       {!onOpenDemo && demoHref && (
-        <Button size="sm" className="bg-primary transition-all duration-300 hover:shadow-glow" asChild>
-          <a href={demoHref} target="_blank" rel="noopener noreferrer">
-            <ExternalLink className="mr-1.5 h-4 w-4" aria-hidden />
-            {project.demoLabel ?? 'Live Demo'}
-          </a>
-        </Button>
+        <a href={demoHref} target="_blank" rel="noopener noreferrer" className={solidButton}>
+          <ExternalLink className="mr-1.5 h-4 w-4" aria-hidden />
+          {project.demoLabel ?? 'Live Demo'}
+        </a>
       )}
     </div>
   );

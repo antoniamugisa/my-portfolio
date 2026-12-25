@@ -9,12 +9,8 @@ export const dalGazetteProject: Project = {
   thumbnailFit: "contain",
   description: "A mobile app for the Dal Gazette, Dalhousie's student newspaper, built with React Native. It loads articles straight from the Gazette's WordPress site, works offline, and can read any story aloud.",
   image: dalGazetteImage,
-  technologies: ["React Native", "Expo", "TypeScript", "WordPress REST API"],
   category: "Mobile",
   demoUrl: "#",
   githubUrl: "#",
-  featured: false,
   date: "2025-09-27",
-  tags: ["React Native", "TypeScript", "News", "Offline Reading", "Text-to-Speech"],
-  status: "Ongoing",
 };

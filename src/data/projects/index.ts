@@ -1,49 +1,19 @@
-// Export all projects
-export { emotifProject } from './emotif';
-export { anidojoProject } from './anidojo';
-export { dalGazetteProject } from './dalGazette';
-export { bikeShareTorontoProject } from './bikeShareToronto';
-export { compassVisasProject } from './compassVisas';
-
-// Import all projects for the projects array
 import { emotifProject } from './emotif';
 import { anidojoProject } from './anidojo';
 import { dalGazetteProject } from './dalGazette';
 import { bikeShareTorontoProject } from './bikeShareToronto';
 import { compassVisasProject } from './compassVisas';
 
-// Export the projects array
-export const projects: Project[] = [
-  compassVisasProject,
-  bikeShareTorontoProject,
-  dalGazetteProject,
-  anidojoProject,
-  emotifProject,
-];
-
-// Export project types for TypeScript
+/** What a project's card and page header show. Its write-up lives in src/pages/case-studies. */
 export interface Project {
   id: string;
   title: string;
   description: string;
   image: string;
-  technologies: string[];
   category: string;
   demoUrl: string;
   githubUrl: string;
-  featured: boolean;
   date: string;
-  tags: string[];
-  status: 'Completed' | 'Ongoing' | 'Planned';
-  longDescription?: string;
-  keyFeatures?: string;
-  /** How the project is built; shown as "How It Works" after Key Features. */
-  architecture?: string;
-  challenges?: string;
-  learnings?: string;
-  futureImprovements?: string;
-  teamImage?: string;
-  teamCaption?: string;
   demoVideo?: string;
   /** Text for an external demo link, when it isn't a live app (e.g. "Devpost"). Default "Live Demo". */
   demoLabel?: string;
@@ -56,3 +26,11 @@ export interface Project {
   /** How the thumbnail video fits the card. Default cover. */
   thumbnailFit?: 'cover' | 'contain';
 }
+
+export const projects: Project[] = [
+  compassVisasProject,
+  bikeShareTorontoProject,
+  dalGazetteProject,
+  anidojoProject,
+  emotifProject,
+];

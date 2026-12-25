@@ -1,83 +1,45 @@
 import { Fragment } from 'react';
+import { ListPage } from '@/components/ListPage';
 import { ScrollRow } from '@/components/ScrollRow';
 import { SongsRow } from '@/components/SongsRow';
 import { useSongs } from '@/hooks/use-songs';
-import {
-  mediaItems,
-  genreSections,
-  getSectionHighlight,
-  type MediaItem,
-} from '@/data/interests';
+import { mediaItems, genreSections, type MediaItem } from '@/data/interests';
 
 const highlightClass = 'inline-block rounded px-2.5 py-1 font-normal text-[15px] md:text-base';
 
 const Interests = () => {
   const songs = useSongs('/interests');
-  const visibleSections = genreSections.filter((section) =>
-    mediaItems.some((item) =>
-      (section.types as readonly MediaItem['type'][]).includes(item.type)
-    )
-  );
 
   return (
-    <div className="overflow-x-hidden bg-background pt-20 md:pt-[calc(var(--under-menu)+27px)] flex flex-col">
-      <div className="mx-auto w-full max-w-5xl px-6 flex-grow">
-        <section className="pt-8 md:pt-12 text-[15px] md:text-base leading-relaxed">
-          <p className="mb-8 max-w-2xl text-foreground/70">
-            Things I&apos;ve loved lately. It&apos;s a living list, so it keeps growing.
-          </p>
-
-          <div className="space-y-5 md:space-y-6">
-            {visibleSections.map((section, sectionIndex) => {
-              const items = mediaItems.filter((item) =>
-                (section.types as readonly MediaItem['type'][]).includes(item.type)
-              );
-              return (
-                <Fragment key={section.id}>
-                  {section.id === 'music' && (
-                    <SongsRow
-                      songs={songs}
-                      heading={
-                        <h2 className={`${highlightClass} bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200`}>
-                          Songs
-                        </h2>
-                      }
-                    />
-                  )}
-                  <ScrollRow
-                    heading={<h2 className={`${highlightClass} ${getSectionHighlight(section.id)}`}>{section.label}</h2>}
-                  >
-                    {items.map((item, itemIndex) => (
-                      <MediaCard
-                        key={item.id}
-                        item={item}
-                        square={section.id === 'music'}
-                        landscape={item.shape === 'landscape'}
-                        priority={sectionIndex === 0 && itemIndex < 4}
-                      />
-                    ))}
-                  </ScrollRow>
-                </Fragment>
-              );
-            })}
-          </div>
-        </section>
+    <ListPage wide intro="Things I've loved lately. It's a living list, so it keeps growing.">
+      <div className="space-y-5 md:space-y-6">
+        {genreSections.map(({ type, label, highlight }, sectionIndex) => (
+          <Fragment key={type}>
+            {type === 'music' && (
+              <SongsRow
+                songs={songs}
+                heading={
+                  <h2 className={`${highlightClass} bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200`}>Songs</h2>
+                }
+              />
+            )}
+            <ScrollRow heading={<h2 className={`${highlightClass} ${highlight}`}>{label}</h2>}>
+              {mediaItems
+                .filter((item) => item.type === type)
+                .map((item, itemIndex) => (
+                  <MediaCard key={item.id} item={item} priority={sectionIndex === 0 && itemIndex < 4} />
+                ))}
+            </ScrollRow>
+          </Fragment>
+        ))}
       </div>
-    </div>
+    </ListPage>
   );
 };
 
-function MediaCard({
-  item,
-  square,
-  landscape,
-  priority,
-}: {
-  item: MediaItem;
-  square?: boolean;
-  landscape?: boolean;
-  priority?: boolean;
-}) {
+function MediaCard({ item, priority }: { item: MediaItem; priority: boolean }) {
+  const square = item.type === 'music';
+  const landscape = item.shape === 'landscape';
   const aspect = square
     ? 'aspect-square'
     : landscape

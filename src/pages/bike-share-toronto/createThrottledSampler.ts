@@ -18,5 +18,3 @@ export function createThrottledSampler(options: { intervalMs: number }) {
     },
   };
 }
-
-export type ThrottledSampler = ReturnType<typeof createThrottledSampler>;

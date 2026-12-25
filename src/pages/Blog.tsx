@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ListPage } from '@/components/ListPage';
 import { blogPosts, type BlogPost } from '@/data/blog';
 import { playSound } from '@/lib/sounds';
 
@@ -35,29 +36,24 @@ const PostRow = ({ post }: { post: BlogPost }) => (
 );
 
 const Blog = () => (
-  <div className="bg-background pt-20 md:pt-[calc(var(--under-menu)+27px)] flex flex-col">
-    <div className="mx-auto w-full max-w-3xl px-6 flex-grow">
-      <section className="pt-8 md:pt-12 text-[15px] md:text-base leading-relaxed">
-        <p className="mb-8 text-foreground/70">My thoughts on tech, life, and everything in between.</p>
-        {postsByYear.map(({ year, posts }) => (
-          <section
-            key={year}
-            aria-labelledby={`posts-${year}`}
-            className="border-t border-border py-4 md:grid md:grid-cols-[6rem_1fr]"
-          >
-            <h2 id={`posts-${year}`} className="pt-2 font-normal tabular-nums text-foreground/60 md:pt-3">
-              {year}
-            </h2>
-            <ul>
-              {posts.map((post) => (
-                <PostRow key={post.id} post={post} />
-              ))}
-            </ul>
-          </section>
-        ))}
+  <ListPage intro="My thoughts on tech, life, and everything in between.">
+    {postsByYear.map(({ year, posts }) => (
+      <section
+        key={year}
+        aria-labelledby={`posts-${year}`}
+        className="border-t border-border py-4 md:grid md:grid-cols-[6rem_1fr]"
+      >
+        <h2 id={`posts-${year}`} className="pt-2 font-normal tabular-nums text-foreground/60 md:pt-3">
+          {year}
+        </h2>
+        <ul>
+          {posts.map((post) => (
+            <PostRow key={post.id} post={post} />
+          ))}
+        </ul>
       </section>
-    </div>
-  </div>
+    ))}
+  </ListPage>
 );
 
 export default Blog;

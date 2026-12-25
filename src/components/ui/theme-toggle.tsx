@@ -1,6 +1,5 @@
-import React from 'react';
 import { Sun, Moon } from 'lucide-react';
-import { useTheme } from '@/hooks/use-theme';
+import { useTheme } from '@/contexts/ThemeContext';
 
 /** Round; the menu passes its size so it matches the items beside it. */
 export function ThemeToggle({ className = '' }: { className?: string }) {

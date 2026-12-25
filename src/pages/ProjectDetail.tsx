@@ -1,13 +1,11 @@
-import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Helmet } from 'react-helmet-async';
 import { useParams, Navigate } from 'react-router-dom';
-import { projects } from '@/data/portfolio';
-import { Project } from '@/data/projects';
+import { projects } from '@/data/projects';
 import { pageTitle } from '@/lib/pageMeta';
 import { caseStudies } from '@/pages/case-studies';
 import { CaseStudyLayout } from '@/components/case-study/CaseStudyLayout';
-import { StandardCaseStudy, standardMeta } from '@/pages/case-studies/StandardCaseStudy';
 
 /** The bike share demo pulls in Mapbox, deck.gl and DuckDB, so it gets its own chunk instead of riding along with every project page. */
 const loadBikeShareDemo = () => import('@/pages/bike-share-toronto/page');
@@ -17,8 +15,7 @@ const ProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
   const [bikeDemoOpen, setBikeDemoOpen] = useState(false);
 
-  // Find the project by ID
-  const project = projects.find(p => p.id === id) as Project | undefined;
+  const project = projects.find((p) => p.id === id);
 
   const closeBikeDemo = useCallback(() => {
     setBikeDemoOpen(false);
@@ -97,15 +94,11 @@ const ProjectDetail = () => {
       </Helmet>
       <CaseStudyLayout
         project={project}
-        meta={caseStudy ? caseStudy.meta : standardMeta(project)}
+        meta={caseStudy.meta}
         onOpenDemo={hasBikeDemo ? () => openBikeDemo() : undefined}
         demoHref={demoHref}
       >
-        {caseStudy ? (
-          <caseStudy.Content onOpenMoment={hasBikeDemo ? openBikeDemo : undefined} />
-        ) : (
-          <StandardCaseStudy project={project} />
-        )}
+        <caseStudy.Content onOpenMoment={hasBikeDemo ? openBikeDemo : undefined} />
       </CaseStudyLayout>
       {bikeDemoPortal}
     </>
