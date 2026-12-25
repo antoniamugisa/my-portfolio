@@ -9,19 +9,49 @@ const CompanyLogo = ({ src }: { src: string }) => (
   <img src={src} alt="" width={20} height={20} className="mr-1.5 inline-block h-5 w-5 rounded-[5px] border border-border align-[-0.25em]" />
 );
 
-/** A flag after a place name. Solid text colour, because the muted grey around it would fade the emoji too. */
-const Flag = ({ emoji }: { emoji: string }) => (
-  <span aria-hidden className="ml-1.5 text-foreground">
-    {emoji}
-  </span>
+/** A flag after a place name, as tall as the capital letters. An image, because Windows doesn't draw flag emoji. */
+const Flag = ({ src }: { src: string }) => (
+  <img src={src} alt="" width={18} height={12} className="ml-1.5 inline-block h-3 w-[18px] rounded-[2px] align-baseline" />
+);
+
+/** Each app's icon: a white mark, drawn on a 24 × 24 grid, over its brand colour. `inset` is the space around the mark. */
+const socialIcons = {
+  github: {
+    color: '#181717',
+    inset: 5,
+    path: 'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12',
+  },
+  linkedin: {
+    color: '#0a66c2',
+    inset: 1,
+    path: 'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z',
+  },
+  x: {
+    color: '#000000',
+    inset: 7,
+    path: 'M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z',
+  },
+};
+
+/** Rounded and outlined like the company logos, so black icons still show in dark mode. */
+const SocialIcon = ({ color, inset, path }: { color: string; inset: number; path: string }) => (
+  <svg
+    viewBox={`${-inset} ${-inset} ${24 + inset * 2} ${24 + inset * 2}`}
+    fill="#fff"
+    aria-hidden
+    className="h-4 w-4 shrink-0 rounded-[4px] border border-border sm:h-5 sm:w-5 sm:rounded-[5px]"
+    style={{ backgroundColor: color }}
+  >
+    <path d={path} />
+  </svg>
 );
 
 const contactLinks = [
   { label: 'Email', href: 'mailto:antoniamugisa@gmail.com' },
   { label: 'Resume', href: '/resume.pdf', download: 'Antonia_Mugisa_Resume.pdf' },
-  { label: 'GitHub', href: 'https://github.com/antoniamugisa' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/antoniamugisa/' },
-  { label: 'X', href: 'https://x.com/antwomanjjj' },
+  { label: 'GitHub', href: 'https://github.com/antoniamugisa', icon: socialIcons.github },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/antoniamugisa/', icon: socialIcons.linkedin },
+  { label: 'X (previously Twitter)', href: 'https://x.com/antwomanjjj', icon: socialIcons.x },
 ];
 
 const Hero: React.FC = () => {
@@ -42,7 +72,7 @@ const Hero: React.FC = () => {
           Software engineer in{' '}
           <span className="whitespace-nowrap">
             Toronto
-            <Flag emoji="🇨🇦" />
+            <Flag src="/images/flags/canada.svg" />
           </span>
         </p>
 
@@ -106,20 +136,21 @@ const Hero: React.FC = () => {
             Visiting family in{' '}
             <span className="whitespace-nowrap">
               South Africa
-              <Flag emoji="🇿🇦" />
+              <Flag src="/images/flags/south-africa.svg" />
             </span>
           </li>
         </ul>
 
-        <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2">
-          {contactLinks.map(({ label, href, download }) => (
+        <div className="mt-8 flex flex-wrap gap-x-2.5 gap-y-2 sm:gap-x-5">
+          {contactLinks.map(({ label, href, download, icon }) => (
             <a
               key={label}
               href={href}
               download={download}
               {...(href.startsWith('https:') && { target: '_blank', rel: 'noopener noreferrer' })}
-              className="py-1 text-foreground/70 transition-colors hover:text-foreground"
+              className="inline-flex items-center gap-1 py-1 sm:gap-1.5 text-foreground/70 transition-colors hover:text-foreground"
             >
+              {icon && <SocialIcon {...icon} />}
               {label}
             </a>
           ))}
