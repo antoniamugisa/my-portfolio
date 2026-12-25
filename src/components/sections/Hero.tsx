@@ -105,7 +105,9 @@ const Hero = () => {
                 Avanade
               </Link>
             </span>
-            , building AI search that finds the answer buried in a long lease.
+            , building AI search for long, complex documents like
+            leases. It lets people ask a question in their own words and get an answer drawn from the
+            passages that matter, instead of reading the whole thing.
           </p>
         </div>
 
