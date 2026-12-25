@@ -21,17 +21,9 @@ const PostRow = ({ post }: { post: BlogPost }) => (
       onClick={() => playSound('essay')}
       className="group -mx-3 flex items-start gap-4 rounded-xl px-3 py-4 outline-none transition-colors duration-200 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring sm:gap-6"
     >
-      <img
-        src={post.image}
-        alt=""
-        width={96}
-        height={64}
-        decoding="async"
-        className="mt-1 h-14 w-20 shrink-0 -rotate-2 rounded-md border-2 border-white object-cover shadow-md transition-transform duration-300 ease-out group-hover:rotate-0 group-hover:scale-105 motion-reduce:transition-none dark:border-neutral-200 sm:h-16 sm:w-24"
-      />
       <div className="min-w-0 flex-1">
-        <h3 className="font-normal text-foreground">{post.title}</h3>
-        <p className="line-clamp-2 text-foreground/60 sm:line-clamp-none">{post.description}</p>
+        <h3 className="font-normal text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors group-hover:decoration-foreground">{post.title}</h3>
+        <p className="mt-1 text-foreground/60">{post.description}</p>
         <time dateTime={post.date} className="mt-1 block text-sm text-foreground/60 sm:hidden">
           {formatDay(post.date)}
         </time>
