@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useParams, Navigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,7 @@ import ReactMarkdown, { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import LinkPreview from '@/components/LinkPreview';
+import { TableOfContents, TableOfContentsCompact } from '@/components/case-study/TableOfContents';
 
 // Define a type for code block props
 type CodeRendererProps = {
@@ -17,6 +18,19 @@ type CodeRendererProps = {
   className?: string;
   children: React.ReactNode[];
 };
+
+type HeadingNode = { value?: string; children?: unknown[] };
+
+const headingText = (node?: HeadingNode): string =>
+  node?.value ?? (node?.children ?? []).map((child) => headingText(child as HeadingNode)).join('');
+
+/** "What Comes Next?" -> "what-comes-next", so the "On this page" menu can link to the heading. */
+const headingId = (node?: HeadingNode) =>
+  headingText(node)
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 
 // Typed markdown components
 const markdownComponents: Components = {
@@ -55,16 +69,26 @@ const markdownComponents: Components = {
       </h1>
     );
   },
-  h2({ children, ...props }) {
+  h2({ children, node, ...props }) {
     return (
-      <h2 className="mt-8 mb-4 font-normal text-[15px] md:text-base text-foreground leading-relaxed" {...props}>
+      <h2
+        id={headingId(node)}
+        data-toc="2"
+        className="mt-12 mb-4 scroll-mt-28 text-lg md:text-xl font-normal text-foreground leading-snug"
+        {...props}
+      >
         {children}
       </h2>
     );
   },
-  h3({ children, ...props }) {
+  h3({ children, node, ...props }) {
     return (
-      <h3 className="mt-6 mb-3 font-normal text-[15px] md:text-base text-foreground leading-relaxed" {...props}>
+      <h3
+        id={headingId(node)}
+        data-toc="3"
+        className="mt-8 mb-3 scroll-mt-28 text-[15px] md:text-base font-medium text-foreground leading-snug"
+        {...props}
+      >
         {children}
       </h3>
     );
@@ -116,6 +140,7 @@ const markdownComponents: Components = {
 const BlogPost: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { toast } = useToast();
+  const bodyRef = useRef<HTMLDivElement>(null);
 
   const post = blogPosts.find((p) => p.id === id);
 
@@ -164,82 +189,91 @@ const BlogPost: React.FC = () => {
       <Helmet>
         <title>{pageTitle(post.title)}</title>
       </Helmet>
-      {/* Article Header */}
-      <article className="mx-auto w-full max-w-5xl px-6 md:px-6">
-        {/* Hero Image */}
-        <div className="relative h-[520px] sm:h-[600px] md:h-auto md:aspect-[21/9] overflow-hidden rounded-lg mb-8 shadow-card">
-          <img
-            src={post.image}
-            alt={post.title}
-            className="w-full h-full object-cover"
-            loading="eager"
-            decoding="async"
-            fetchPriority="high"
-            width={1400}
-            height={600}
-          />
-          <div className="absolute inset-0 bg-black/50" />
-          <div className="absolute inset-0 p-6 md:p-8 flex flex-col justify-between">
-            {/* Tags */}
-            <div className="flex justify-end">
-              <div className="flex flex-wrap gap-2">
-                {post.tags.slice(0, 2).map((tag) => (
-                  <span key={tag} className="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-white text-sm font-medium border border-white/30">
-                    {tag}
-                  </span>
-                ))}
-                {post.tags.length > 2 && (
-                  <span className="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-white text-sm font-medium border border-white/30">
-                    +{post.tags.length - 2}
-                  </span>
-                )}
-              </div>
-            </div>
+      {/* The essay stays centred, with its section menu in the left margin on wide screens */}
+      <div className="mx-auto grid w-full max-w-2xl grid-cols-1 gap-x-12 px-6 lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_minmax(0,39rem)_minmax(0,1fr)]">
+        <aside className="hidden lg:block">
+          <TableOfContents containerRef={bodyRef} />
+        </aside>
 
-            {/* Title & Description */}
-            <div className="space-y-3 text-[15px] md:text-base leading-relaxed">
-              <div className="text-white/90 font-normal">{formatDate(post.date)}</div>
-              <h1 className="font-normal text-white leading-relaxed">{post.title}</h1>
-              <p className="text-white/90 font-normal leading-relaxed max-w-2xl italic">
-                {post.description}
-              </p>
+        {/* Article Header */}
+        <article className="min-w-0">
+          {/* Hero Image */}
+          <div className="relative h-[520px] sm:h-[600px] md:h-auto md:aspect-video overflow-hidden rounded-lg mb-8 shadow-card">
+            <img
+              src={post.image}
+              alt={post.title}
+              className="w-full h-full object-cover"
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
+              width={1400}
+              height={600}
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/30" />
+            <div className="absolute inset-0 p-6 md:p-8 flex flex-col justify-between">
+              {/* Tags */}
+              <div className="flex justify-end">
+                <div className="flex flex-wrap gap-2">
+                  {post.tags.slice(0, 2).map((tag) => (
+                    <span key={tag} className="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-white text-sm font-medium border border-white/30">
+                      {tag}
+                    </span>
+                  ))}
+                  {post.tags.length > 2 && (
+                    <span className="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-white text-sm font-medium border border-white/30">
+                      +{post.tags.length - 2}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Title & Description */}
+              <div className="space-y-3 text-[15px] md:text-base leading-relaxed">
+                <div className="text-white/90 font-normal">{formatDate(post.date)}</div>
+                <h1 className="text-2xl md:text-3xl font-normal text-white leading-snug">{post.title}</h1>
+                <p className="text-white/90 font-normal leading-relaxed max-w-2xl italic">
+                  {post.description}
+                </p>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Article Meta */}
-        <div className="mb-8 text-[15px] md:text-base">
-          <div className="flex items-center justify-between border-b border-border pb-6">
-            <div className="flex flex-wrap items-center gap-6 text-foreground/70">
-              <div className="flex items-center gap-2">
-                <User className="w-4 h-4" />
-                <span className="font-normal">{post.author}</span>
+          {/* Article Meta */}
+          <div className="mb-8 text-[15px] md:text-base">
+            <div className="flex items-center justify-between border-b border-border pb-6">
+              <div className="flex flex-wrap items-center gap-6 text-foreground/70">
+                <div className="flex items-center gap-2">
+                  <User className="w-4 h-4" />
+                  <span className="font-normal">{post.author}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4" />
+                  <span className="font-normal">{post.readTime} min read</span>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4" />
-                <span className="font-normal">{post.readTime} min read</span>
-              </div>
+
+              <Button variant="outline" size="sm" onClick={handleShare}>
+                <Share2 className="w-4 h-4 mr-2" />
+                Share
+              </Button>
             </div>
-
-            <Button variant="outline" size="sm" onClick={handleShare}>
-              <Share2 className="w-4 h-4 mr-2" />
-              Share
-            </Button>
           </div>
-        </div>
 
-        {/* Article Content */}
-        <div className="max-w-none [&>:last-child]:mb-0 text-[15px] md:text-base">
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            rehypePlugins={[rehypeRaw]}
-            components={markdownComponents}
-          >
-            {post.content}
-          </ReactMarkdown>
-        </div>
-      </article>
-
+          {/* Article Content */}
+          <div ref={bodyRef} className="break-words [&>:last-child]:mb-0 text-[15px] md:text-base">
+            <div className="lg:hidden">
+              <TableOfContentsCompact containerRef={bodyRef} />
+            </div>
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              rehypePlugins={[rehypeRaw]}
+              components={markdownComponents}
+            >
+              {post.content}
+            </ReactMarkdown>
+          </div>
+        </article>
+      </div>
     </div>
   );
 };

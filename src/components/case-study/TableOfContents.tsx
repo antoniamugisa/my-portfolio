@@ -69,9 +69,12 @@ function EntryLinks({ entries, active, onPick }: { entries: Entry[]; active: str
             href={`#${e.id}`}
             onClick={(ev) => {
               ev.preventDefault();
-              // Scroll without touching the URL hash, which the project page uses to open the demo.
-              document.getElementById(e.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               onPick?.();
+              // Wait a frame so the compact menu has collapsed, or its height throws off where we land.
+              // Scroll without touching the URL hash, which the project page uses to open the demo.
+              requestAnimationFrame(() => {
+                document.getElementById(e.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              });
             }}
             aria-current={active === e.id ? 'location' : undefined}
             className={`block leading-snug transition-colors ${
