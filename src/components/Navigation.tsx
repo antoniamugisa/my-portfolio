@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Briefcase, FolderOpen, BookOpen, Heart, Camera } from 'lucide-react';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
+import { playSound } from '@/lib/sounds';
 
 const routePrefetchers: Record<string, () => Promise<unknown>> = {
   '/experience': () => import('../pages/Experience'),
@@ -56,29 +56,27 @@ const Navigation = () => {
   }`;
 
   const navItems = [
-    { name: 'Experiences', shortName: 'Experiences', path: '/experience', icon: Briefcase },
-    { name: 'Projects', shortName: 'Projects', path: '/projects', icon: FolderOpen },
-    { name: 'Writings', shortName: 'Writings', path: '/blog', icon: BookOpen },
-    { name: 'Recs', shortName: 'Recs', path: '/interests', icon: Heart },
-    { name: 'Photos', shortName: 'Photos', path: '/photos', icon: Camera },
+    { name: 'Experiences', shortName: 'Work', path: '/experience' },
+    { name: 'Projects', path: '/projects' },
+    { name: 'Writings', path: '/blog' },
+    { name: 'Recs', path: '/interests' },
+    { name: 'Photos', path: '/photos' },
   ];
 
   const isAboutActive = location.pathname === '/';
   const isItemActive = (path: string) => location.pathname.startsWith(path);
 
-  const linkClass = (active: boolean) =>
-    `whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
-      active
-        ? 'bg-foreground text-background'
-        : 'text-foreground/70 hover:text-foreground hover:bg-muted/60'
-    }`;
+  const activeClass = (active: boolean) =>
+    active
+      ? 'bg-foreground text-background'
+      : 'text-foreground/70 hover:text-foreground hover:bg-muted/60';
 
-  const iconClass = (active: boolean) =>
-    `flex items-center justify-center rounded-full p-2 transition-colors ${
-      active
-        ? 'bg-foreground text-background'
-        : 'text-foreground/70 hover:text-foreground hover:bg-muted/60'
-    }`;
+  const linkClass = (active: boolean) =>
+    `whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${activeClass(active)}`;
+
+  // Sized so all six labels and the theme toggle fit across a 320px screen.
+  const mobileLinkClass = (active: boolean) =>
+    `flex h-8 items-center whitespace-nowrap rounded-full px-1 text-[11px] font-medium tracking-tight transition-colors min-[375px]:px-1.5 min-[375px]:text-xs ${activeClass(active)}`;
 
   return (
     <>
@@ -87,6 +85,7 @@ const Navigation = () => {
         <div className="flex items-center gap-1 rounded-full border border-border/60 bg-background/80 px-2 py-1.5 shadow-sm backdrop-blur-md">
           <Link
             to="/"
+            onClick={() => playSound('menu')}
             className={`${linkClass(isAboutActive)} font-bold tracking-tight`}
             aria-label="About"
           >
@@ -97,11 +96,12 @@ const Navigation = () => {
             <Link
               key={item.path}
               to={item.path}
+              onClick={() => playSound('menu')}
               className={linkClass(isItemActive(item.path))}
               onMouseEnter={() => prefetchRoute(item.path)}
               onFocus={() => prefetchRoute(item.path)}
             >
-              {item.shortName}
+              {item.name}
             </Link>
           ))}
 
@@ -113,32 +113,28 @@ const Navigation = () => {
 
       {/* Mobile centered pill navigation */}
       <nav className={`md:hidden fixed top-5 left-1/2 z-50 w-[calc(100%-2.5rem)] max-w-md -translate-x-1/2 pt-safe ${hideClass}`}>
-        <div className="flex items-center justify-between gap-0.5 rounded-full border border-border/60 bg-background/80 px-1.5 py-1.5 shadow-sm backdrop-blur-md">
+        <div className="flex items-center justify-between rounded-full border border-border/60 bg-background/80 px-1 py-1 shadow-sm backdrop-blur-md">
           <Link
             to="/"
-            className={`${linkClass(isAboutActive)} px-2.5 py-1.5 text-xs font-bold tracking-tight`}
+            onClick={() => playSound('menu')}
+            className={`${mobileLinkClass(isAboutActive)} font-bold`}
             aria-label="About"
           >
             AM
           </Link>
 
-          {navItems.map((item) => {
-            const IconComponent = item.icon;
-            const active = isItemActive(item.path);
-
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={iconClass(active)}
-                aria-label={item.name}
-                onTouchStart={() => prefetchRoute(item.path)}
-                onFocus={() => prefetchRoute(item.path)}
-              >
-                <IconComponent size={16} strokeWidth={1.75} />
-              </Link>
-            );
-          })}
+          {navItems.map((item) => (
+            <Link
+              key={item.path}
+              to={item.path}
+              onClick={() => playSound('menu')}
+              className={mobileLinkClass(isItemActive(item.path))}
+              onTouchStart={() => prefetchRoute(item.path)}
+              onFocus={() => prefetchRoute(item.path)}
+            >
+              {item.shortName ?? item.name}
+            </Link>
+          ))}
 
           <div className="flex items-center border-l border-border/50 pl-0.5">
             <ThemeToggle />

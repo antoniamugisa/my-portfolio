@@ -2,7 +2,7 @@ import dalGazetteImage from '@/assets/dal-gazette-logo.webp';
 import type { Project } from './index';
 
 export const dalGazetteProject: Project = {
-  id: "dal gazette app",
+  id: "dal-gazette",
   title: "Dal Gazette App",
   demoVideo: "/videos/dal-gazette-demo.mp4",
   heroVideo: "/images/projects/dal-gazette.mp4",

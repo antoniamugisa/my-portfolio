@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { projects } from '@/data/portfolio';
+import { playSound } from '@/lib/sounds';
 
 function PreviewVideo({
   src,
@@ -77,7 +78,7 @@ const Projects = () => {
   return (
     <div className="bg-background pt-20 md:pt-24 flex flex-col">
       <div className="mx-auto w-full max-w-5xl px-6 md:px-6 flex-grow">
-        <section className="py-8 md:py-12 text-[15px] md:text-base leading-relaxed">
+        <section className="pt-8 md:pt-12 text-[15px] md:text-base leading-relaxed">
           <p className="mb-6 max-w-2xl text-foreground/70">
             Things I&apos;ve built that I&apos;m proud of and still like talking about.
           </p>
@@ -92,6 +93,7 @@ const Projects = () => {
               <Link
                 key={project.id}
                 to={`/projects/${project.id}`}
+                onClick={() => playSound('project')}
                 className="group block"
               >
                 <div

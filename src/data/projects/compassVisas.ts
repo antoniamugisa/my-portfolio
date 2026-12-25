@@ -15,11 +15,11 @@ export const compassVisasProject: Project = {
   demoLabel: 'Website',
   githubUrl: '',
   featured: true,
-  date: '2025-06-03',
+  date: '2025-10-01',
   tags: ['Work', 'Immigration', 'AI'],
   status: 'Ongoing',
   longDescription:
-    'I build this with one other engineer at Compass Visas, an immigration firm for founders and specialists. It replaces ' +
+    'I build this at Compass Visas, an immigration firm for founders and specialists. It replaces ' +
     'a mix of forms, email threads and spreadsheets with one app: clients do a guided intake and upload evidence, their ' +
     'employer answers company questions in a separate portal, and the team handles agreements, case review and filing from ' +
     'an admin dashboard. It is in daily use, with more than 100 clients and 200 cases so far. It runs on about 184,000 lines of TypeScript, 84 database tables and 80 screens across four portals.',
@@ -33,6 +33,8 @@ export const compassVisasProject: Project = {
     'An installable laptop app with its own window, an offline screen and desktop notifications. ' +
     'An attorney queue with case assignment, ' +
     'comment threads and AI petition review. Automatically filled USCIS forms, including the I-129 and its supplements. ' +
+    'A yes, maybe or no mark on every criteria entry, so staff can record what goes in the petition and clients aren\'t ' +
+    'automatically asked for evidence it won\'t use. ' +
     'And AI that drafts responses to Requests for Evidence from the facts in the case file.',
   architecture:
     '1. Frontend. React and TypeScript with TanStack Query, React Hook Form and Zod, and shadcn/ui components.\n\n' +

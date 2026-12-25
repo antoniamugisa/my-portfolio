@@ -5,19 +5,21 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from '@/contexts/ThemeContext';
+import { HOME_TITLE, listPages } from '@/lib/pageMeta';
 import Navigation from "./components/Navigation";
 import VersionMark from "./components/VersionMark";
 import Index from "./pages/Index";
+import NotFound from "./pages/NotFound";
 import Preloader from "./components/Preloader";
-import TitanStrip from "./components/titans/TitanStrip";
 import ReactGA from 'react-ga4';
-import { HelmetProvider } from 'react-helmet-async';
+import { Helmet, HelmetProvider } from 'react-helmet-async';
 
 const Blog = lazy(() => import("./pages/Blog"));
 const BlogPost = lazy(() => import("./pages/BlogPost"));
 const Projects = lazy(() => import("./pages/Projects"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
 const Experience = lazy(() => import("./pages/Experience"));
+const CompanyDetail = lazy(() => import("./pages/CompanyDetail"));
 const Interests = lazy(() => import("./pages/Interests"));
 const Photos = lazy(() => import("./pages/Photos"));
 
@@ -115,12 +117,16 @@ const PersistentPages = () => {
 
   const show = (key: CacheKey) => mounted[key] || activeKey === key;
 
-  const isDetailRoute =
-    pathname.startsWith('/blog/') ||
-    (pathname.startsWith('/projects/') && pathname !== '/projects');
+  const cachedPageTitle =
+    activeKey === 'home' ? HOME_TITLE : listPages.find((page) => page.path === pathname)?.title;
 
   return (
     <>
+      {cachedPageTitle && (
+        <Helmet>
+          <title>{cachedPageTitle}</title>
+        </Helmet>
+      )}
       <Suspense fallback={null}>
         {show('home') && (
           <CachedPage active={activeKey === 'home'}>
@@ -154,19 +160,25 @@ const PersistentPages = () => {
         )}
       </Suspense>
 
-      {/* Detail + redirects — not cached (unique per id, can be heavy) */}
-      {isDetailRoute || pathname === '/projects/bike-share-toronto/map' ? (
+      {/* Detail, redirects and not-found — not cached (unique per id, can be heavy) */}
+      {!activeKey && (
         <Suspense fallback={null}>
           <Routes>
             <Route path="/blog/:id" element={<BlogPost />} />
+            <Route path="/experience/:id" element={<CompanyDetail />} />
             <Route
               path="/projects/bike-share-toronto/map"
               element={<Navigate to="/projects/bike-share-toronto#bike-share-demo" replace />}
             />
+            <Route
+              path="/projects/dal gazette app"
+              element={<Navigate to="/projects/dal-gazette" replace />}
+            />
             <Route path="/projects/:id" element={<ProjectDetail />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
-      ) : null}
+      )}
     </>
   );
 };
@@ -212,23 +224,32 @@ const AppContent = () => {
       <Toaster />
       <Sonner />
       {isLoading && <Preloader />}
-      <div className={`flex flex-col ${location.pathname === '/photos' ? 'h-dvh' : 'min-h-svh'} bg-background text-foreground transition-opacity duration-300 ${
+      <div className={`flex flex-col ${location.pathname === '/photos' ? 'h-dvh' : location.pathname === '/' ? 'min-h-svh pb-8' : 'min-h-svh pb-16 md:pb-24'} bg-background text-foreground transition-opacity duration-300 ${
         isLoading ? 'opacity-0' : 'opacity-100'
       }`}>
         <Navigation />
         <VersionMark />
         <PersistentPages />
-        {/* the titan town closes out every page but Photos, whose canvas fills the screen */}
-        {location.pathname !== '/photos' && (
-          <div className="mt-auto pt-12 md:pt-11">
-            <TitanStrip />
-          </div>
-        )}
       </div>
     </>
   );
 };
 
+/** Sends /blog/ to /blog, so everything below can compare paths exactly. */
+const NormalizedApp = () => {
+  const { pathname, search, hash } = useLocation();
+  const normalized = pathname.replace(/\/+/g, '/').replace(/(.)\/$/, '$1');
+
+  if (normalized !== pathname) {
+    return <Navigate to={{ pathname: normalized, search, hash }} replace />;
+  }
+  return (
+    <>
+      <Analytics />
+      <AppContent />
+    </>
+  );
+};
 
 const App = () => {
   return (
@@ -237,8 +258,7 @@ const App = () => {
       <ThemeProvider>
         <TooltipProvider>
           <Router>
-            <Analytics />
-            <AppContent />
+            <NormalizedApp />
           </Router>
         </TooltipProvider>
       </ThemeProvider>

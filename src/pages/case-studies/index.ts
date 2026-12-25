@@ -19,6 +19,6 @@ export const caseStudies: Record<string, CaseStudy> = {
   'bike-share-toronto': { meta: bikeShareMeta, Content: BikeShareCaseStudy },
   emotif: { meta: emotifMeta, Content: EmotifCaseStudy },
   anidojo: { meta: anidojoMeta, Content: AnidojoCaseStudy },
-  'dal gazette app': { meta: dalGazetteMeta, Content: DalGazetteCaseStudy },
+  'dal-gazette': { meta: dalGazetteMeta, Content: DalGazetteCaseStudy },
   'compass-visas': { meta: compassVisasMeta, Content: CompassVisasCaseStudy },
 };

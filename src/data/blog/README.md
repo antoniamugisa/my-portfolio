@@ -32,7 +32,7 @@ export const thirdPosts: BlogPost[] = [
     category: "Technology",
     description: "Brief description for social media previews",
     content: `# Your markdown content here...`,
-    image: "https://your-image-url.com/image.jpg",  // 1200x630px recommended
+    image: "/images/my-image.webp",
     readTime: 8,
     author: "Antonia Mugisa",
     tags: ["Technology", "AI"]
@@ -57,7 +57,11 @@ export const blogPosts: BlogPost[] = [
 ];
 ```
 
-**Step 3: Build and Deploy**
+**Step 3: Add a share image**
+
+Link previews use `public/images/og/<post id>.jpg` (1200x630). Add the post to the "Share previews" list in `scripts/optimize-images.sh` and run `npm run optimize-images`, or save the JPEG there yourself. Without one, the preview shows the site's own image.
+
+**Step 4: Build and Deploy**
 ```bash
 npm run build    # Generates static HTML for LinkedIn/social previews
 git add .
@@ -65,7 +69,7 @@ git commit -m "Add new blog post: [title]"
 git push origin main
 ```
 
-**Step 4: Verify**
+**Step 5: Verify**
 
 After Netlify deploys (1-3 minutes):
 - Visit: `https://antoniamugisa.com/blog/your-post-slug`
@@ -84,7 +88,7 @@ Each blog post must have the following properties:
   category: string;     // Post category
   description: string;  // Preview text for cards & social media
   content: string;      // Full blog post content (markdown supported)
-  image: string;        // Image URL (1200x630px for best social previews)
+  image: string;        // Cover image on the site (the share image is separate, see Step 3)
   readTime: number;     // Estimated reading time in minutes
   author: string;       // Author name
   tags: string[];       // Array of relevant tags
@@ -103,15 +107,11 @@ Current categories (update in `index.ts` as needed):
 
 ## Static HTML Generation
 
-When you run `npm run build`, the build script (`scripts/generate-blog-html.js`):
+When you run `npm run build`, the build script (`scripts/generate-page-html.js`):
 
-1. **Reads all posts** from `blogPosts` in `index.ts`
-2. **Generates static HTML files** at `dist/blog/[post-id]/index.html`
-3. **Includes proper meta tags** for:
-   - LinkedIn previews (Open Graph)
-   - Twitter cards
-   - Article metadata (author, date, tags)
-   - SEO optimization
+1. **Reads all posts** from `blogPosts` in `index.ts` (and all projects, and the list pages in `src/lib/pageMeta.ts`)
+2. **Copies `dist/index.html`** to `dist/blog/[post-id].html`, one flat file per page
+3. **Replaces the title, description, Open Graph and Twitter tags** with that page's own
 
 This ensures social media platforms can read your post metadata without executing JavaScript.
 
@@ -127,9 +127,9 @@ This ensures social media platforms can read your post metadata without executin
 5. **Keep descriptions concise** (150-200 characters) but informative
 
 ### Images
-1. **Use 1200x630px** for optimal social media previews
+1. **Use 1200x630px** for the share image in `public/images/og/`
 2. **Host images externally** or in `/public/images/`
-3. **Use full URLs** in the `image` field (e.g., `https://antoniamugisa.com/images/post.jpg`)
+3. **Use site paths** in the `image` field for local images (e.g., `/images/post.webp`)
 4. **Optimize file sizes** for faster loading
 
 ### Metadata
@@ -200,8 +200,7 @@ After deploying:
 - Verify the `id` is unique
 
 **Image not showing?**
-- Use absolute URLs (with `https://`)
-- Check image dimensions (1200x630px recommended)
+- Check that `public/images/og/<post id>.jpg` exists and matches the post id exactly
 - Verify image URL is accessible
 
 ## Maintenance
