@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -23,15 +23,6 @@
     <meta name="twitter:title" content="Antonia Mugisa - Software Engineer" />
     <meta name="twitter:description" content="Software engineer in Toronto. I build the software an immigration firm runs on, shoot film, and make side projects like a Letterboxd for anime." />
     <meta name="twitter:image" content="https://antoniamugisa.com/og-image.jpeg" />
-
-    <!-- Set the theme before the first paint, so dark mode doesn't flash white. Matches ThemeContext. -->
-    <script>
-      try {
-        const saved = localStorage.getItem('theme');
-        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.classList.add(dark ? 'dark' : 'light');
-      } catch {}
-    </script>
   </head>
 
   <body>
