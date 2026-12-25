@@ -1,24 +1,21 @@
 import React from 'react';
 import { Sun, Moon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { useTheme } from '@/hooks/use-theme';
 
-export function ThemeToggle() {
+/** Round; the menu passes its size so it matches the items beside it. */
+export function ThemeToggle({ className = '' }: { className?: string }) {
   const { theme, toggleTheme } = useTheme();
+  const Icon = theme === 'light' ? Moon : Sun;
 
   return (
-    <Button
-      variant="ghost"
-      size="sm"
+    <button
+      type="button"
       onClick={toggleTheme}
-      className="p-2 transition-colors hover:text-primary"
+      className={`flex shrink-0 items-center justify-center rounded-full text-foreground/70 transition-colors hover:bg-muted/60 hover:text-foreground ${className}`}
       title={`Currently in ${theme} mode - click to switch`}
+      aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
     >
-      {theme === 'light' ? (
-        <Moon className="h-5 w-5" />
-      ) : (
-        <Sun className="h-5 w-5" />
-      )}
-    </Button>
+      <Icon className="h-4 w-4" aria-hidden />
+    </button>
   );
 }

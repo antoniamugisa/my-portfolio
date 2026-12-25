@@ -189,8 +189,8 @@ const BlogPost: React.FC = () => {
       <Helmet>
         <title>{pageTitle(post.title)}</title>
       </Helmet>
-      {/* The essay stays centred, with its section menu in the left margin on wide screens */}
-      <div className="mx-auto grid w-full max-w-2xl grid-cols-1 gap-x-12 px-6 lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_minmax(0,39rem)_minmax(0,1fr)]">
+      {/* Same columns as CaseStudyLayout, so essays and project pages line up */}
+      <div className="mx-auto grid w-full max-w-[45rem] grid-cols-1 gap-x-12 px-6 lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_minmax(0,42rem)_minmax(0,1fr)]">
         <aside className="hidden lg:block">
           <TableOfContents containerRef={bodyRef} />
         </aside>
