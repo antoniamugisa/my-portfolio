@@ -79,7 +79,7 @@ const Hero = () => {
           </span>
         </p>
 
-        <div className="mt-7 space-y-3">
+        <div className="mt-8 space-y-4">
           <p>
             You can always tell when someone cared about what they made. It&apos;s why I love film,
             where every frame is somebody&apos;s decision, and it&apos;s what I want people to feel when
@@ -111,8 +111,8 @@ const Hero = () => {
           </p>
         </div>
 
-        <p className="mt-7 text-foreground/65">When I&apos;m not working, I&apos;m usually:</p>
-        <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-foreground/40">
+        <p className="mt-8 text-foreground/65">When I&apos;m not working, I&apos;m usually:</p>
+        <ul className="mt-3 list-disc space-y-1 pl-5 marker:text-foreground/40">
           <li>
             Shooting{' '}
             <Link to="/photos" className={linkClass}>
@@ -162,7 +162,7 @@ const Hero = () => {
           </li>
         </ul>
 
-        <div className="mt-7 flex flex-wrap gap-x-2.5 gap-y-2 sm:gap-x-5">
+        <div className="mt-8 flex flex-wrap gap-x-2.5 gap-y-2 sm:gap-x-5">
           {contactLinks.map(({ label, href, download, icon }) => (
             <a
               key={label}
