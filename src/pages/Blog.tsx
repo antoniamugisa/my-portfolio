@@ -19,11 +19,10 @@ const PostRow = ({ post }: { post: BlogPost }) => (
     <Link
       to={`/blog/${post.id}`}
       onClick={() => playSound('essay')}
-      className="group -mx-3 flex items-start gap-4 rounded-xl px-3 py-4 outline-none transition-colors duration-200 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring sm:gap-6"
+      className="group -mx-3 flex items-start gap-4 rounded-xl px-3 py-3 outline-none transition-colors duration-200 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring sm:gap-6"
     >
       <div className="min-w-0 flex-1">
         <h3 className="font-normal text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors group-hover:decoration-foreground">{post.title}</h3>
-        <p className="mt-1 text-foreground/60">{post.description}</p>
         <time dateTime={post.date} className="mt-1 block text-sm text-foreground/60 sm:hidden">
           {formatDay(post.date)}
         </time>
@@ -46,7 +45,7 @@ const Blog = () => (
             aria-labelledby={`posts-${year}`}
             className="border-t border-border py-4 md:grid md:grid-cols-[6rem_1fr]"
           >
-            <h2 id={`posts-${year}`} className="pt-2 font-normal tabular-nums text-foreground/60 md:pt-4">
+            <h2 id={`posts-${year}`} className="pt-2 font-normal tabular-nums text-foreground/60 md:pt-3">
               {year}
             </h2>
             <ul>
