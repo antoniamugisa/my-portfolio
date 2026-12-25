@@ -47,6 +47,19 @@ function useHiddenWhileScrollingDown(): boolean {
   return hidden;
 }
 
+/** The home link: Antonia's photo, ringed while the home page is open. */
+const HomePhoto = ({ active, className }: { active: boolean; className: string }) => (
+  <img
+    src="/images/avatar.webp"
+    alt=""
+    width={28}
+    height={28}
+    className={`max-w-none rounded-full object-cover ring-offset-2 ring-offset-background transition-shadow ${className} ${
+      active ? 'ring-2 ring-foreground' : 'hover:ring-2 hover:ring-foreground/30'
+    }`}
+  />
+);
+
 const Navigation = () => {
   const location = useLocation();
   const hidden = useHiddenWhileScrollingDown();
@@ -56,14 +69,14 @@ const Navigation = () => {
   }`;
 
   const navItems = [
-    { name: 'Experiences', shortName: 'Work', path: '/experience' },
     { name: 'Projects', path: '/projects' },
+    { name: 'Experiences', shortName: 'Work', path: '/experience' },
     { name: 'Writings', path: '/blog' },
     { name: 'Recs', path: '/interests' },
     { name: 'Photos', path: '/photos' },
   ];
 
-  const isAboutActive = location.pathname === '/';
+  const isHomeActive = location.pathname === '/';
   const isItemActive = (path: string) => location.pathname.startsWith(path);
 
   const activeClass = (active: boolean) =>
@@ -74,7 +87,7 @@ const Navigation = () => {
   const linkClass = (active: boolean) =>
     `whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${activeClass(active)}`;
 
-  // Sized so all six labels and the theme toggle fit across a 320px screen.
+  // Sized so the photo, five labels and the theme toggle fit across a 320px screen.
   const mobileLinkClass = (active: boolean) =>
     `flex h-8 items-center whitespace-nowrap rounded-full px-1 text-[11px] font-medium tracking-tight transition-colors min-[375px]:px-1.5 min-[375px]:text-xs ${activeClass(active)}`;
 
@@ -86,10 +99,10 @@ const Navigation = () => {
           <Link
             to="/"
             onClick={() => playSound('menu')}
-            className={`${linkClass(isAboutActive)} font-bold tracking-tight`}
-            aria-label="About"
+            className="mx-1 shrink-0 rounded-full"
+            aria-label="Home"
           >
-            AM
+            <HomePhoto active={isHomeActive} className="h-7 w-7" />
           </Link>
 
           {navItems.map((item) => (
@@ -117,10 +130,10 @@ const Navigation = () => {
           <Link
             to="/"
             onClick={() => playSound('menu')}
-            className={`${mobileLinkClass(isAboutActive)} font-bold`}
-            aria-label="About"
+            className="mx-0.5 shrink-0 rounded-full min-[375px]:mx-1"
+            aria-label="Home"
           >
-            AM
+            <HomePhoto active={isHomeActive} className="h-5 w-5 min-[375px]:h-6 min-[375px]:w-6" />
           </Link>
 
           {navItems.map((item) => (

@@ -4,6 +4,11 @@ import { Link } from 'react-router-dom';
 const linkClass =
   'text-foreground underline underline-offset-4 decoration-foreground/30 transition-colors hover:decoration-foreground';
 
+/** A company's logo, sized to sit in a line of text beside its name. */
+const CompanyLogo = ({ src }: { src: string }) => (
+  <img src={src} alt="" width={20} height={20} className="mr-1.5 inline-block h-5 w-5 rounded-[5px] border border-border align-[-0.25em]" />
+);
+
 const contactLinks = [
   { label: 'Email', href: 'mailto:antoniamugisa@gmail.com' },
   { label: 'Resume', href: '/resume.pdf', download: 'Antonia_Mugisa_Resume.pdf' },
@@ -36,18 +41,24 @@ const Hero: React.FC = () => {
           </p>
           <p>
             Right now I&apos;m at{' '}
-            <Link to="/projects/compass-visas" className={linkClass}>
-              Compass Visas
-            </Link>
-            , building the software an immigration firm runs on. Clients upload their evidence,
+            <span className="whitespace-nowrap">
+              <CompanyLogo src="/images/experience/compass-visas-logo.webp" />
+              <Link to="/projects/compass-visas" className={linkClass}>
+                Compass Visas
+              </Link>
+            </span>
+            , working on the app our team uses to run immigration cases. Clients upload their evidence,
             lawyers review the case, and AI reads through long petitions and points to the exact page
             behind everything it flags.
           </p>
           <p>
             Before that, I interned at{' '}
-            <Link to="/experience/avanade" className={linkClass}>
-              Avanade
-            </Link>
+            <span className="whitespace-nowrap">
+              <CompanyLogo src="/images/experience/avanade-logo.webp" />
+              <Link to="/experience/avanade" className={linkClass}>
+                Avanade
+              </Link>
+            </span>
             , where I built AI search for long documents like leases. You ask a question, it finds the
             passages that matter, and a language model writes the answer from them. I also automated
             how software gets deployed to Azure.

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { companies, type Photo } from '@/data/experience';
 import { pageTitle } from '@/lib/pageMeta';
 import { playSound } from '@/lib/sounds';
@@ -38,6 +38,17 @@ const CompanyDetail = () => {
       <article className="mx-auto w-full max-w-3xl px-6 pt-8 md:pt-12 text-[15px] md:text-base leading-relaxed">
         <p className="text-sm text-muted-foreground">
           {company.years} · {company.location}
+          <span className="hidden sm:inline"> · </span>
+          <br className="sm:hidden" />
+          <a
+            href={company.website}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-0.5 whitespace-nowrap text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground"
+          >
+            {new URL(company.website).hostname.replace('www.', '')}
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+          </a>
         </p>
         <h1 className="mt-2 text-2xl font-normal leading-snug text-foreground md:text-3xl">{company.name}</h1>
         <p className="mt-3 text-foreground/70">{company.intro}</p>
