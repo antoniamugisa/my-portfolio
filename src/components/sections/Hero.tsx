@@ -64,7 +64,7 @@ const Hero: React.FC = () => {
     <section id="home" className="relative bg-background pt-28 md:pt-[calc(var(--under-menu)+71px)]">
       <div
         className={`mx-auto w-full max-w-3xl px-6 text-[15px] md:text-base text-foreground/70 leading-relaxed ${
-          songs.length > 0 ? 'xl:grid xl:max-w-[69rem] xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-x-14' : ''
+          songs.length > 0 ? 'lg:grid lg:max-w-[69rem] lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-x-10 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-x-14' : ''
         }`}
       >
         <div className="min-w-0">
@@ -180,11 +180,11 @@ const Hero: React.FC = () => {
           ))}
         </div>
 
-        <SongsRow songs={songs} heading={<h2 className={songsHeading}>What I&apos;m listening to:</h2>} className="mt-8 md:mt-[38px] xl:hidden" />
+        <SongsRow small songs={songs} heading={<h2 className={songsHeading}>What I&apos;m listening to:</h2>} className="mt-8 md:mt-[38px] lg:hidden" />
         </div>
         {/* where there's room, a playlist beside the text and exactly as tall, instead of the row under it */}
         {songs.length > 0 && (
-          <div className="relative hidden xl:block">
+          <div className="relative hidden lg:block">
             <SongList songs={songs} heading={<h2 className={songsHeading}>Listening to</h2>} className="absolute inset-0" />
           </div>
         )}

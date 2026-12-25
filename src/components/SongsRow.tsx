@@ -33,13 +33,13 @@ const PlayingBars = () => (
   </span>
 );
 
-const SongCard = ({ song: { title, artist, image, url, playing } }: { song: Song }) => (
+const SongCard = ({ song: { title, artist, image, url, playing }, small }: { song: Song; small?: boolean }) => (
   <a
     href={url}
     target="_blank"
     rel="noopener noreferrer"
     title={`${title}, ${artist}`}
-    className="group block w-[140px] shrink-0 snap-start sm:w-[156px]"
+    className={`group block shrink-0 snap-start ${small ? 'w-28' : 'w-[140px] sm:w-[156px]'}`}
   >
     <div className="aspect-square overflow-hidden rounded bg-muted/50 md:rounded-lg">
       {image && <img src={image} alt="" className="h-full w-full object-contain" loading="lazy" decoding="async" width={156} height={156} />}
@@ -58,18 +58,18 @@ const SongCard = ({ song: { title, artist, image, url, playing } }: { song: Song
 );
 
 /** What I'm playing right now, then what I played last, as cards that scroll sideways. Left out when there's nothing to show. */
-export const SongsRow = ({ songs, heading, className }: { songs: Song[]; heading: ReactNode; className?: string }) =>
+export const SongsRow = ({ songs, heading, small, className }: { songs: Song[]; heading: ReactNode; small?: boolean; className?: string }) =>
   songs.length === 0 ? null : (
     <section aria-label="Songs" className={className}>
       <ScrollRow heading={heading} aside={<OpenSpotify />}>
         {songs.map((song) => (
-          <SongCard key={song.id} song={song} />
+          <SongCard key={song.id} song={song} small={small} />
         ))}
       </ScrollRow>
     </section>
   );
 
-/** The same songs stacked like a playlist, which scrolls inside whatever height it's given. */
+/** The same songs stacked like a playlist. It fills the height it's given with exactly eight songs, and scrolls to the rest. */
 export const SongList = ({ songs, heading, className }: { songs: Song[]; heading: ReactNode; className?: string }) =>
   songs.length === 0 ? null : (
     <section aria-label="Songs" className={`flex flex-col ${className ?? ''}`}>
@@ -77,18 +77,18 @@ export const SongList = ({ songs, heading, className }: { songs: Song[]; heading
         {heading}
         <OpenSpotify />
       </div>
-      <ul className="-mx-2 mt-8 min-h-0 flex-1 overflow-y-auto overscroll-contain pb-8 [mask-image:linear-gradient(to_bottom,black_calc(100%-3rem),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <ul className="-mx-2 mt-8 min-h-0 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-contain [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-foreground/15 [&::-webkit-scrollbar]:w-1">
         {songs.map(({ id, title, artist, image, url, playing }) => (
-          <li key={id}>
+          <li key={id} className="h-[12.5%] snap-start">
             <a
               href={url}
               target="_blank"
               rel="noopener noreferrer"
               title={`${title}, ${artist}`}
-              className="flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-foreground/5"
+              className="flex h-full items-center gap-3 rounded-lg px-2 transition-colors hover:bg-foreground/5"
             >
-              <span className="h-11 w-11 shrink-0 overflow-hidden rounded bg-muted/50">
-                {image && <img src={image} alt="" className="h-full w-full object-contain" loading="lazy" decoding="async" width={44} height={44} />}
+              <span className="h-12 w-12 shrink-0 overflow-hidden rounded bg-muted/50">
+                {image && <img src={image} alt="" className="h-full w-full object-contain" loading="lazy" decoding="async" width={48} height={48} />}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm text-foreground">{title}</span>
