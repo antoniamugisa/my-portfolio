@@ -121,25 +121,6 @@ const Hero = () => {
             of my friends, old buildings and the occasional pizza
           </li>
           <li>
-            Watching{' '}
-            <Link to="/interests" className={linkClass}>
-              anime
-            </Link>{' '}
-            like Jujutsu Kaisen
-          </li>
-          <li>
-            <Link to="/interests" className={linkClass}>
-              Listening
-            </Link>{' '}
-            to {latestSong ? <SongInText song={latestSong} linkClass={linkClass} /> : <>whatever&apos;s on repeat</>}
-          </li>
-          <li>
-            <Link to="/blog" className={linkClass}>
-              Writing
-            </Link>{' '}
-            down my thoughts on AI and how things change
-          </li>
-          <li>
             Making{' '}
             <Link to="/projects" className={linkClass}>
               side projects
@@ -152,6 +133,25 @@ const Hero = () => {
             <Link to="/projects/anidojo" className={linkClass}>
               a Letterboxd for anime
             </Link>
+          </li>
+          <li>
+            <Link to="/blog" className={linkClass}>
+              Writing
+            </Link>{' '}
+            down my thoughts on AI and how things change
+          </li>
+          <li>
+            Watching{' '}
+            <Link to="/interests" className={linkClass}>
+              anime
+            </Link>{' '}
+            like Jujutsu Kaisen
+          </li>
+          <li>
+            <Link to="/interests" className={linkClass}>
+              Listening
+            </Link>{' '}
+            to {latestSong ? <SongInText song={latestSong} linkClass={linkClass} /> : <>whatever&apos;s on repeat</>}
           </li>
           <li>
             Visiting family in{' '}
