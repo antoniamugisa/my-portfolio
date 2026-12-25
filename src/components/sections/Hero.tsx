@@ -93,21 +93,19 @@ const Hero = () => {
                 Compass Visas
               </Link>
             </span>
-            , working on the app our team uses to run immigration cases. Clients upload their evidence,
-            lawyers review the case, and AI reads through long petitions and points to the exact page
-            behind everything it flags.
+            , building the app our team uses to run immigration cases. I care about every part of it, from
+            how clients upload their evidence to how the AI shows lawyers the exact page behind everything
+            it flags.
           </p>
           <p>
-            Before that, I interned at{' '}
+            Before that, I spent two summers at{' '}
             <span className="whitespace-nowrap">
               <CompanyLogo src="/images/experience/avanade-logo.webp" />
               <Link to="/experience/avanade" className={linkClass}>
                 Avanade
               </Link>
             </span>
-            , where I built AI search for long documents like leases. You ask a question, it finds the
-            passages that matter, and a language model writes the answer from them. I also automated
-            how software gets deployed to Azure.
+            , building AI search that finds the answer buried in a long lease.
           </p>
         </div>
 
