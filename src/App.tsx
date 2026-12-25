@@ -23,7 +23,11 @@ const CompanyDetail = lazy(() => import("./pages/CompanyDetail"));
 const Interests = lazy(() => import("./pages/Interests"));
 const Photos = lazy(() => import("./pages/Photos"));
 
-ReactGA.initialize('G-X9J979V7LF');
+/** Only the real site is measured, so local runs and deploy previews don't count as visits. */
+const isLiveSite = /^(www\.)?antoniamugisa\.com$/.test(window.location.hostname);
+
+// Analytics below sends every page view, so the automatic one is off; otherwise the first page counts twice.
+if (isLiveSite) ReactGA.initialize('G-X9J979V7LF', { gtagOptions: { send_page_view: false } });
 
 const queryClient = new QueryClient();
 
@@ -31,7 +35,7 @@ const Analytics = () => {
   const location = useLocation();
 
   useEffect(() => {
-    ReactGA.send({ hitType: "pageview", page: location.pathname });
+    if (isLiveSite) ReactGA.send({ hitType: "pageview", page: location.pathname });
   }, [location]);
 
   return null;

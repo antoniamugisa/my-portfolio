@@ -1,9 +1,9 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useParams, Navigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { Clock, Share2, User } from 'lucide-react';
+import { Check, Copy, Share } from 'lucide-react';
 import { blogPosts } from '@/data/blog';
+import { useEssayViews } from '@/hooks/use-essay-views';
 import { useToast } from '@/hooks/use-toast';
 import { pageTitle } from '@/lib/pageMeta';
 import ReactMarkdown, { Components } from 'react-markdown';
@@ -137,12 +137,18 @@ const markdownComponents: Components = {
   },
 };
 
+const actionClass =
+  'flex h-8 w-8 items-center justify-center rounded-lg outline-none transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring';
+
 const BlogPost: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { toast } = useToast();
   const bodyRef = useRef<HTMLDivElement>(null);
+  const [copied, setCopied] = useState(false);
+  const copiedTimer = useRef<number>();
 
   const post = blogPosts.find((p) => p.id === id);
+  const views = useEssayViews(post?.id);
 
   if (!post) {
     return <Navigate to="/blog" replace />;
@@ -157,30 +163,25 @@ const BlogPost: React.FC = () => {
       timeZone: 'UTC',
     }).toUpperCase();
 
-  // Share functionality
-  const handleShare = async () => {
-    const url = window.location.href;
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      window.clearTimeout(copiedTimer.current);
+      copiedTimer.current = window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast({ title: "Couldn't copy the link", description: 'You can copy it from the address bar instead.' });
+    }
+  };
 
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: post.title,
-          text: post.description,
-          url,
-        });
-      } catch {
-        // the reader closed the share sheet; nothing to do
-      }
-    } else {
-      try {
-        await navigator.clipboard.writeText(url);
-        toast({
-          title: 'Link copied!',
-          description: 'The blog post link has been copied to your clipboard.',
-        });
-      } catch {
-        // clipboard access was blocked; the page still works without the copy
-      }
+  const share = async () => {
+    // some desktop browsers have no share sheet
+    if (!navigator.share) return copyLink();
+
+    try {
+      await navigator.share({ title: post.title, text: post.description, url: window.location.href });
+    } catch {
+      // the reader closed the share sheet; nothing to do
     }
   };
 
@@ -239,24 +240,24 @@ const BlogPost: React.FC = () => {
           </div>
 
           {/* Article Meta */}
-          <div className="mb-8 text-[15px] md:text-base">
-            <div className="flex items-center justify-between border-b border-border pb-6">
-              <div className="flex flex-wrap items-center gap-6 text-foreground/70">
-                <div className="flex items-center gap-2">
-                  <User className="w-4 h-4" />
-                  <span className="font-normal">{post.author}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4" />
-                  <span className="font-normal">{post.readTime} min read</span>
-                </div>
-              </div>
+          <div className="mb-8 flex items-center justify-between text-[15px] text-foreground/60 md:text-base">
+            <p className="tabular-nums">
+              {post.readTime} min read
+              {views !== null && ` · ${views.toLocaleString('en-US')} ${views === 1 ? 'view' : 'views'}`}
+            </p>
 
-              <Button variant="outline" size="sm" onClick={handleShare}>
-                <Share2 className="w-4 h-4 mr-2" />
-                Share
-              </Button>
+            {/* 12px corners outside, 8px inside, 4px between, so the curves run parallel */}
+            <div className="flex gap-1 rounded-xl border border-border/60 p-1">
+              <button type="button" onClick={copyLink} className={actionClass} title="Copy link" aria-label="Copy link">
+                {copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
+              </button>
+              <button type="button" onClick={share} className={actionClass} title="Share" aria-label="Share">
+                <Share className="h-4 w-4" aria-hidden />
+              </button>
             </div>
+            <span role="status" className="sr-only">
+              {copied ? 'Link copied' : ''}
+            </span>
           </div>
 
           {/* Article Content */}
