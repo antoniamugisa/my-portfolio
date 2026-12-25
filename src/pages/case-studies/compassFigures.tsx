@@ -313,6 +313,8 @@ const OWNED: { area: string; detail: string }[] = [
   { area: 'USCIS forms', detail: 'Filled I-129 with H-1B and O-1 supplements' },
   { area: 'Attorney queue', detail: 'Stage-by-stage threads, checklists, Send to Final Review' },
   { area: 'Evidence requests', detail: 'Preview, test and approve what clients are asked for' },
+  { area: 'Petition picks', detail: 'Yes, maybe or no on every criteria entry' },
+  { area: 'Desktop app', detail: 'Installs from the browser, with notifications and an offline screen' },
 ];
 
 export function OwnershipList() {
