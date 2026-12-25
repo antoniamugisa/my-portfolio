@@ -107,6 +107,26 @@ function checkFinding(quotes: Quote[], pages: Pages): Quote[] | null {
         lawyer decides what to fix and what to dismiss.
       </P>
 
+      <CaseHeading id="keeping-a-case-moving" level={2}>
+        Keeping a Case Moving
+      </CaseHeading>
+      <P>
+        A case slows down when someone is waiting and doesn't know it. So I made Compass installable as a laptop app, with
+        its own window, an offline screen and desktop notifications. Clients hear when there's a new request or their case
+        reaches a new stage, and staff hear when a client answers. Notifications can show on a lock screen, so their text is
+        always generic, and the offline screen keeps no client data on the laptop.
+      </P>
+      <P>
+        It also slows down when clients chase documents nobody needs. Staff can now mark each criteria entry yes,
+        maybe or no for the petition. The app stops automatically asking for proof of anything marked no, and nothing the
+        client entered is deleted.
+      </P>
+      <P>
+        A teammate built two more pieces of this: payment plans that can be paid from a US bank account as well as by card,
+        and an email monitor that posts unanswered client emails to Slack, with buttons to mark one handled, take it on or
+        open it in the team's inbox.
+      </P>
+
       <CaseHeading id="how-its-built" level={2}>
         How It's Built
       </CaseHeading>

@@ -31,6 +31,8 @@ export const compassVisasProject: Project = {
     'A monitor that reads the team mailbox and flags client emails still waiting on a reply after one business day. ' +
     'An attorney queue with case assignment, ' +
     'comment threads and AI petition review. Automatically filled USCIS forms, including the I-129 and its supplements. ' +
+    'A yes, maybe or no mark on every criteria entry, so staff can record what goes in the petition and clients aren\'t ' +
+    'automatically asked for evidence it won\'t use. ' +
     'And AI that drafts responses to Requests for Evidence from the facts in the case file.',
   architecture:
     '1. Frontend. React and TypeScript with TanStack Query, React Hook Form and Zod, and shadcn/ui components.\n\n' +
