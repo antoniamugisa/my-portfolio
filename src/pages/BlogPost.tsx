@@ -240,7 +240,7 @@ const BlogPost: React.FC = () => {
           </div>
 
           {/* Article Meta */}
-          <div className="mb-8 flex items-center justify-between text-[15px] text-foreground/60 md:text-base">
+          <div className="mb-8 flex items-center justify-between text-[15px] text-foreground/65 md:text-base">
             <p className="tabular-nums">
               {post.readTime} min read
               {views !== null && ` · ${views.toLocaleString('en-US')} ${views === 1 ? 'view' : 'views'}`}
@@ -256,7 +256,7 @@ const BlogPost: React.FC = () => {
               </button>
             </div>
           </div>
-          <p role="status" className={copyResult === 'failed' ? '-mt-6 mb-8 text-right text-sm text-foreground/60' : 'sr-only'}>
+          <p role="status" className={copyResult === 'failed' ? '-mt-6 mb-8 text-right text-sm text-foreground/65' : 'sr-only'}>
             {copied && 'Link copied'}
             {copyResult === 'failed' && "Couldn't copy the link. You can copy it from the address bar instead."}
           </p>

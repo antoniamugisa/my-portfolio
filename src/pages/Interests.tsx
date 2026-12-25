@@ -14,7 +14,7 @@ const Interests = () => {
       <div className="space-y-5 md:space-y-6">
         <SongsRow
           songs={songs}
-          heading={<h2 className={`${highlightClass} bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200`}>Songs</h2>}
+          heading={<h2 className={`${highlightClass} bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200`}>Lately playing</h2>}
         />
         {genreSections.map(({ type, label, highlight }, sectionIndex) => (
           <ScrollRow key={type} heading={<h2 className={`${highlightClass} ${highlight}`}>{label}</h2>}>
@@ -69,7 +69,7 @@ function MediaCard({ item, priority }: { item: MediaItem; priority: boolean }) {
           {item.title}
         </div>
         {item.author ? (
-          <div className="mt-0.5 line-clamp-1 text-[13px] md:text-sm text-foreground/55 font-normal">
+          <div className="mt-0.5 line-clamp-1 text-[13px] md:text-sm text-foreground/65 font-normal">
             {item.author}
           </div>
         ) : null}

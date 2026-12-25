@@ -121,7 +121,7 @@ const AppContent = () => {
     if (prev !== pathname) window.scrollTo(0, 0);
   }, [pathname, hash]);
 
-  const height = pathname === '/photos' ? 'h-dvh' : pathname === '/' ? 'min-h-svh pb-8' : 'min-h-svh pb-16 md:pb-24';
+  const height = pathname === '/photos' ? 'h-dvh' : pathname === '/' ? 'min-h-svh pb-8 md:pb-1' : 'min-h-svh pb-16 md:pb-24';
 
   return (
     <>

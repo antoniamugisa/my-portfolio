@@ -108,7 +108,7 @@ export function StepLanes({
                   className={`flex gap-3 rounded-lg border px-3 py-2.5 ${
                     step.active
                       ? 'border-foreground/40 bg-background text-foreground shadow-subtle'
-                      : 'border-border bg-background/70 text-foreground/60'
+                      : 'border-border bg-background/70 text-foreground/65'
                   }`}
                 >
                   <span className="mt-px font-mono text-xs text-muted-foreground">{String(n).padStart(2, '0')}</span>

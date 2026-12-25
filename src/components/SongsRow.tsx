@@ -25,13 +25,18 @@ const OpenSpotify = () => (
   </a>
 );
 
+/** Move for a few seconds, then hold still so they don't distract from reading. */
 const PlayingBars = () => (
   <span aria-hidden className="flex h-2.5 shrink-0 items-end gap-0.5 text-foreground">
-    {[0, 0.3, 0.15].map((delay) => (
+    {[
+      { delay: 0, rest: 0.6 },
+      { delay: 0.3, rest: 1 },
+      { delay: 0.15, rest: 0.45 },
+    ].map(({ delay, rest }) => (
       <span
         key={delay}
         className="h-full w-0.5 origin-bottom animate-equalizer rounded-full bg-current motion-reduce:animate-none"
-        style={{ animationDelay: `-${delay}s` }}
+        style={{ animationDelay: `-${delay}s`, transform: `scaleY(${rest})` }}
       />
     ))}
   </span>
@@ -51,7 +56,7 @@ const SongCard = ({ song: { title, artist, image, url, playing } }: { song: Song
     <div className="mt-2.5 line-clamp-2 leading-snug text-foreground group-hover:underline group-hover:underline-offset-2">
       {title}
     </div>
-    <div className="mt-0.5 line-clamp-1 text-[13px] text-foreground/55 md:text-sm">{artist}</div>
+    <div className="mt-0.5 line-clamp-1 text-[13px] text-foreground/65 md:text-sm">{artist}</div>
     {playing && (
       <div className="mt-1.5 flex items-center gap-1.5 text-[13px] text-foreground md:text-sm">
         <PlayingBars />
@@ -82,26 +87,34 @@ export const SongsRow = ({ songs, heading }: { songs: Song[] | null; heading: Re
     </section>
   );
 
-/** Just the song that's on, or the last one that was. */
-export const LatestSong = ({ song: { title, artist, image, url, playing }, className }: { song: Song; className: string }) => (
-  <a
-    href={url}
-    target="_blank"
-    rel="noopener noreferrer"
-    title={`${title}, ${artist}`}
-    className={`group flex items-center gap-3 leading-snug ${className}`}
-  >
-    <span className="h-14 w-14 shrink-0 overflow-hidden rounded bg-muted/50">
-      {image && <img src={image} alt="" className="h-full w-full object-contain" decoding="async" width={56} height={56} />}
+/**
+ * The song that's on, or the last one that was, as part of a sentence. The cover is sized like the company logos.
+ * The \u2060 keeps the cover on the same line as the title.
+ */
+export const SongInText = ({ song: { title, artist, image, url, playing }, linkClass }: { song: Song; linkClass: string }) => (
+  <>
+    {image && (
+      <img
+        src={image}
+        alt=""
+        width={20}
+        height={20}
+        className="mr-1.5 inline-block h-5 w-5 rounded object-contain align-[-0.25em]"
+      />
+    )}
+    {'\u2060'}
+    <a href={url} target="_blank" rel="noopener noreferrer" className={linkClass}>
+      {title}
+    </a>{' '}
+    by {artist}
+    <span className="ml-2 inline-flex items-center gap-1.5 align-[-0.3em]">
+      <SpotifyIcon />
+      {playing && (
+        <>
+          <PlayingBars />
+          <span className="sr-only">Playing now</span>
+        </>
+      )}
     </span>
-    <span className="min-w-0">
-      <span className="flex items-center gap-1.5 whitespace-nowrap text-xs text-foreground/60">
-        <SpotifyIcon />
-        {playing ? 'Playing now' : 'Last played'}
-        {playing && <PlayingBars />}
-      </span>
-      <span className="block truncate text-sm text-foreground group-hover:underline group-hover:underline-offset-2">{title}</span>
-      <span className="block truncate text-xs text-foreground/60">{artist}</span>
-    </span>
-  </a>
+  </>
 );

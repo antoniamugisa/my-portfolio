@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { LatestSong } from '@/components/SongsRow';
+import { SongInText } from '@/components/SongsRow';
 import { useSongs } from '@/hooks/use-songs';
 
 const linkClass =
@@ -71,7 +71,7 @@ const Hero = () => {
           />
           <h1 className="font-medium text-foreground">Antonia Mugisa</h1>
         </div>
-        <p className="mt-1.5 text-foreground/60">
+        <p className="mt-1.5 text-foreground/65">
           Software engineer in{' '}
           <span className="whitespace-nowrap">
             Toronto
@@ -111,7 +111,7 @@ const Hero = () => {
           </p>
         </div>
 
-        <p className="mt-8 md:mt-[38px] text-foreground/60">When I&apos;m not working, I&apos;m usually:</p>
+        <p className="mt-8 md:mt-[38px] text-foreground/65">When I&apos;m not working, I&apos;m usually:</p>
         <ul className="mt-3 list-disc space-y-1 pl-5 marker:text-foreground/40">
           <li>
             Shooting{' '}
@@ -126,6 +126,12 @@ const Hero = () => {
               anime
             </Link>{' '}
             like Jujutsu Kaisen
+          </li>
+          <li>
+            <Link to="/interests" className={linkClass}>
+              Listening
+            </Link>{' '}
+            to {latestSong ? <SongInText song={latestSong} linkClass={linkClass} /> : <>whatever&apos;s on repeat</>}
           </li>
           <li>
             <Link to="/blog" className={linkClass}>
@@ -156,30 +162,21 @@ const Hero = () => {
           </li>
         </ul>
 
-        <div className="mt-8 md:mt-[38px] md:flex md:items-center md:justify-between md:gap-5">
-          <div className="flex flex-wrap md:shrink-0 gap-x-2.5 gap-y-2 sm:gap-x-5">
-            {contactLinks.map(({ label, href, download, icon }) => (
-              <a
-                key={label}
-                href={href}
-                download={download}
-                {...(href.startsWith('https:') && { target: '_blank', rel: 'noopener noreferrer' })}
-                className="inline-flex items-center gap-1 py-1 sm:gap-1.5 text-foreground/70 transition-colors hover:text-foreground"
-              >
-                {icon && <SocialIcon {...icon} />}
-                {label}
-              </a>
-            ))}
-          </div>
-
-          {/* the corner of the screen where there's room beside the text, otherwise the end of the line of links */}
-          {latestSong && (
-            <LatestSong
-              song={latestSong}
-              className="mt-8 min-w-0 md:-my-4 xl:fixed xl:bottom-5 xl:left-6 xl:z-40 xl:my-0 xl:max-w-[14.5rem]"
-            />
-          )}
+        <div className="mt-8 md:mt-[38px] flex flex-wrap gap-x-2.5 gap-y-2 sm:gap-x-5">
+          {contactLinks.map(({ label, href, download, icon }) => (
+            <a
+              key={label}
+              href={href}
+              download={download}
+              {...(href.startsWith('https:') && { target: '_blank', rel: 'noopener noreferrer' })}
+              className="inline-flex items-center gap-1 py-1 sm:gap-1.5 text-foreground/70 transition-colors hover:text-foreground"
+            >
+              {icon && <SocialIcon {...icon} />}
+              {label}
+            </a>
+          ))}
         </div>
+
       </div>
     </section>
   );

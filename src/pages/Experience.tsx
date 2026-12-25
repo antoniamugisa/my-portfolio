@@ -25,12 +25,12 @@ const Experience = () => (
                 <h2 className="font-normal text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors group-hover:decoration-foreground">
                   {company.name}
                 </h2>
-                <p className="text-foreground/60">{company.position}</p>
+                <p className="text-foreground/65">{company.position}</p>
               </div>
-              <p className="mt-1 text-foreground/60">{company.intro}</p>
-              <p className="mt-1 text-sm text-foreground/60 sm:hidden">{company.years}</p>
+              <p className="mt-1 text-foreground/65">{company.intro}</p>
+              <p className="mt-1 text-sm text-foreground/65 sm:hidden">{company.years}</p>
             </div>
-            <p className="hidden shrink-0 tabular-nums text-foreground/60 sm:block">{company.years}</p>
+            <p className="hidden shrink-0 tabular-nums text-foreground/65 sm:block">{company.years}</p>
           </Link>
         </li>
       ))}

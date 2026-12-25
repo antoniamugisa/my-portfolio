@@ -114,7 +114,7 @@ export function TableOfContentsCompact({ containerRef }: { containerRef: RefObje
       onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}
       className="mb-6 text-sm"
     >
-      <summary className="w-fit cursor-pointer select-none py-2 text-foreground/60 transition-colors hover:text-foreground">On this page</summary>
+      <summary className="w-fit cursor-pointer select-none py-2 text-foreground/65 transition-colors hover:text-foreground">On this page</summary>
       <div className="mt-1 pl-4">
         <EntryLinks entries={entries} active={active} onPick={() => setOpen(false)} />
       </div>

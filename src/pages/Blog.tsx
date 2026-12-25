@@ -24,11 +24,11 @@ const PostRow = ({ post }: { post: BlogPost }) => (
     >
       <div className="min-w-0 flex-1">
         <h3 className="font-normal text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors group-hover:decoration-foreground">{post.title}</h3>
-        <time dateTime={post.date} className="mt-1 block text-sm text-foreground/60 sm:hidden">
+        <time dateTime={post.date} className="mt-1 block text-sm text-foreground/65 sm:hidden">
           {formatDay(post.date)}
         </time>
       </div>
-      <time dateTime={post.date} className="hidden shrink-0 tabular-nums text-foreground/60 sm:block">
+      <time dateTime={post.date} className="hidden shrink-0 tabular-nums text-foreground/65 sm:block">
         {formatDay(post.date)}
       </time>
     </Link>
@@ -43,7 +43,7 @@ const Blog = () => (
         aria-labelledby={`posts-${year}`}
         className="border-t border-border py-4 md:grid md:grid-cols-[6rem_1fr]"
       >
-        <h2 id={`posts-${year}`} className="pt-2 font-normal tabular-nums text-foreground/60 md:pt-3">
+        <h2 id={`posts-${year}`} className="pt-2 font-normal tabular-nums text-foreground/65 md:pt-3">
           {year}
         </h2>
         <ul>

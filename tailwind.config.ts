@@ -41,7 +41,7 @@ export default {
         },
       },
       animation: {
-        equalizer: 'equalizer 0.9s ease-in-out infinite',
+        equalizer: 'equalizer 0.9s ease-in-out 6',
         'fade-in': 'fade-in 0.5s ease',
         'circular-progress': 'circular-progress 2s ease-in-out infinite',
       },
