@@ -9,6 +9,13 @@ const CompanyLogo = ({ src }: { src: string }) => (
   <img src={src} alt="" width={20} height={20} className="mr-1.5 inline-block h-5 w-5 rounded-[5px] border border-border align-[-0.25em]" />
 );
 
+/** A flag after a place name. Solid text colour, because the muted grey around it would fade the emoji too. */
+const Flag = ({ emoji }: { emoji: string }) => (
+  <span aria-hidden className="ml-1.5 text-foreground">
+    {emoji}
+  </span>
+);
+
 const contactLinks = [
   { label: 'Email', href: 'mailto:antoniamugisa@gmail.com' },
   { label: 'Resume', href: '/resume.pdf', download: 'Antonia_Mugisa_Resume.pdf' },
@@ -31,7 +38,13 @@ const Hero: React.FC = () => {
           />
           <h1 className="font-medium text-foreground">Antonia Mugisa</h1>
         </div>
-        <p className="mt-1.5 text-foreground/60">Software engineer in Toronto</p>
+        <p className="mt-1.5 text-foreground/60">
+          Software engineer in{' '}
+          <span className="whitespace-nowrap">
+            Toronto
+            <Flag emoji="🇨🇦" />
+          </span>
+        </p>
 
         <div className="mt-8 space-y-4">
           <p>
@@ -89,7 +102,13 @@ const Hero: React.FC = () => {
             </Link>
             , like a Letterboxd for anime
           </li>
-          <li>Visiting family in South Africa</li>
+          <li>
+            Visiting family in{' '}
+            <span className="whitespace-nowrap">
+              South Africa
+              <Flag emoji="🇿🇦" />
+            </span>
+          </li>
         </ul>
 
         <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2">
