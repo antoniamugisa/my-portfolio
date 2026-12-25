@@ -14,11 +14,11 @@ const REFRESH_MS = 20_000;
 
 /**
  * What I'm listening to, checked again every 20 seconds while `page` is on screen.
- * Pages stay mounted after you leave them (see PersistentPages), so this goes by the address.
- * Empty until it loads, or if there's nothing to show, so the page can leave the row out.
+ * Pages stay mounted after you leave them (see Pages in App.tsx), so this goes by the address.
+ * Null until it loads, and empty if there's nothing to show.
  */
-export function useSongs(page: string): Song[] {
-  const [songs, setSongs] = useState<Song[]>([]);
+export function useSongs(page: string): Song[] | null {
+  const [songs, setSongs] = useState<Song[] | null>(null);
   const onPage = useLocation().pathname === page;
 
   useEffect(() => {
@@ -37,7 +37,7 @@ export function useSongs(page: string): Song[] {
         })
         .catch(() => {
           // keep the songs already on screen, but don't claim one is still playing
-          if (!cancelled) setSongs((shown) => shown.map((song) => ({ ...song, playing: false })));
+          if (!cancelled) setSongs((shown) => (shown ?? []).map((song) => ({ ...song, playing: false })));
         });
     };
 

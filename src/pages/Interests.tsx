@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import { ListPage } from '@/components/ListPage';
 import { ScrollRow } from '@/components/ScrollRow';
 import { SongsRow } from '@/components/SongsRow';
@@ -13,24 +12,18 @@ const Interests = () => {
   return (
     <ListPage wide intro="Things I've loved lately. It's a living list, so it keeps growing.">
       <div className="space-y-5 md:space-y-6">
+        <SongsRow
+          songs={songs}
+          heading={<h2 className={`${highlightClass} bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200`}>Songs</h2>}
+        />
         {genreSections.map(({ type, label, highlight }, sectionIndex) => (
-          <Fragment key={type}>
-            {type === 'music' && (
-              <SongsRow
-                songs={songs}
-                heading={
-                  <h2 className={`${highlightClass} bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200`}>Songs</h2>
-                }
-              />
-            )}
-            <ScrollRow heading={<h2 className={`${highlightClass} ${highlight}`}>{label}</h2>}>
-              {mediaItems
-                .filter((item) => item.type === type)
-                .map((item, itemIndex) => (
-                  <MediaCard key={item.id} item={item} priority={sectionIndex === 0 && itemIndex < 4} />
-                ))}
-            </ScrollRow>
-          </Fragment>
+          <ScrollRow key={type} heading={<h2 className={`${highlightClass} ${highlight}`}>{label}</h2>}>
+            {mediaItems
+              .filter((item) => item.type === type)
+              .map((item, itemIndex) => (
+                <MediaCard key={item.id} item={item} priority={sectionIndex === 0 && itemIndex < 4} />
+              ))}
+          </ScrollRow>
         ))}
       </div>
     </ListPage>

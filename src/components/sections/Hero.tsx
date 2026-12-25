@@ -1,6 +1,5 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
-import { SongList, SongsRow } from '@/components/SongsRow';
+import { LatestSong } from '@/components/SongsRow';
 import { useSongs } from '@/hooks/use-songs';
 
 const linkClass =
@@ -56,18 +55,12 @@ const contactLinks = [
   { label: 'X (previously Twitter)', href: 'https://x.com/antwomanjjj', icon: socialIcons.x },
 ];
 
-const Hero: React.FC = () => {
-  const songs = useSongs('/');
-  const songsHeading = 'font-normal text-foreground/60';
+const Hero = () => {
+  const latestSong = useSongs('/')?.[0];
 
   return (
     <section id="home" className="relative bg-background pt-28 md:pt-[calc(var(--under-menu)+71px)]">
-      <div
-        className={`mx-auto w-full max-w-3xl px-6 text-[15px] md:text-base text-foreground/70 leading-relaxed ${
-          songs.length > 0 ? 'lg:grid lg:max-w-[69rem] lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-x-10 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-x-14' : ''
-        }`}
-      >
-        <div className="min-w-0">
+      <div className="mx-auto w-full max-w-3xl px-6 text-[15px] md:text-base text-foreground/70 leading-relaxed">
         <div className="flex items-center gap-2.5">
           <img
             src="/images/avatar.webp"
@@ -163,29 +156,30 @@ const Hero: React.FC = () => {
           </li>
         </ul>
 
-        <div className="mt-8 md:mt-[38px] flex flex-wrap gap-x-2.5 gap-y-2 sm:gap-x-5">
-          {contactLinks.map(({ label, href, download, icon }) => (
-            <a
-              key={label}
-              href={href}
-              download={download}
-              {...(href.startsWith('https:') && { target: '_blank', rel: 'noopener noreferrer' })}
-              className="inline-flex items-center gap-1 py-1 sm:gap-1.5 text-foreground/70 transition-colors hover:text-foreground"
-            >
-              {icon && <SocialIcon {...icon} />}
-              {label}
-            </a>
-          ))}
-        </div>
-
-        <SongsRow small songs={songs} heading={<h2 className={songsHeading}>What I&apos;m listening to:</h2>} className="mt-8 md:mt-[38px] lg:hidden" />
-        </div>
-        {/* where there's room, a playlist beside the text and exactly as tall, instead of the row under it */}
-        {songs.length > 0 && (
-          <div className="relative hidden lg:block">
-            <SongList songs={songs} heading={<h2 className={songsHeading}>Listening to</h2>} className="absolute inset-0" />
+        <div className="mt-8 md:mt-[38px] md:flex md:items-center md:justify-between md:gap-5">
+          <div className="flex flex-wrap md:shrink-0 gap-x-2.5 gap-y-2 sm:gap-x-5">
+            {contactLinks.map(({ label, href, download, icon }) => (
+              <a
+                key={label}
+                href={href}
+                download={download}
+                {...(href.startsWith('https:') && { target: '_blank', rel: 'noopener noreferrer' })}
+                className="inline-flex items-center gap-1 py-1 sm:gap-1.5 text-foreground/70 transition-colors hover:text-foreground"
+              >
+                {icon && <SocialIcon {...icon} />}
+                {label}
+              </a>
+            ))}
           </div>
-        )}
+
+          {/* the corner of the screen where there's room beside the text, otherwise the end of the line of links */}
+          {latestSong && (
+            <LatestSong
+              song={latestSong}
+              className="mt-8 min-w-0 md:-my-4 xl:fixed xl:bottom-5 xl:left-6 xl:z-40 xl:my-0 xl:max-w-[14.5rem]"
+            />
+          )}
+        </div>
       </div>
     </section>
   );
