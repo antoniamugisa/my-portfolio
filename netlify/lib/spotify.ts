@@ -63,3 +63,10 @@ export const spotifyGet = (path: string, accessToken: string) =>
     headers: { Authorization: `Bearer ${accessToken}` },
     signal: AbortSignal.timeout(5000),
   });
+
+/**
+ * Spotify sometimes freezes on a song and says it's playing long after it ended. `changedAt` is when it last
+ * updated what's playing, so if a different song has finished since then, that answer is out of date.
+ */
+export const isStuck = (songId: string | null, changedAt: number, plays: { track: { id: string | null }; played_at: string }[]) =>
+  plays.some(({ track, played_at }) => track.id !== songId && Date.parse(played_at) > changedAt + 15_000);

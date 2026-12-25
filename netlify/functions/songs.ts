@@ -1,9 +1,11 @@
-import { isPaused, pauseFor, readConnection, requestTokens, saveConnection, spotifyApp, spotifyGet } from '../lib/spotify';
+import { isPaused, isStuck, pauseFor, readConnection, requestTokens, saveConnection, spotifyApp, spotifyGet } from '../lib/spotify';
 
 /** The song I'm playing now, then the ones I played last, from Spotify. */
 
 /** Spotify allows at most 20 in a row. */
 const LIMIT = 12;
+
+type Play = { track: Track; played_at: string };
 
 type Track = {
   id: string | null;
@@ -25,8 +27,8 @@ const HEADERS = {
 let access: { token: string; from: string; expiresAt: number } | null = null;
 
 /** Reused until the song changes, since what I played last only changes then. Never kept for long. */
-const RECENT_MS = 2 * 60_000;
-let recent: { tracks: Track[]; during: string | null; fetchedAt: number } | null = null;
+const RECENT_MS = 60_000;
+let recent: { plays: Play[]; during: string | null; fetchedAt: number } | null = null;
 
 const ask = async (path: string, token: string) => {
   const res = await spotifyGet(path, token);
@@ -40,9 +42,9 @@ const ask = async (path: string, token: string) => {
 const getRecent = async (token: string, during: string | null) => {
   if (!recent || recent.during !== during || Date.now() - recent.fetchedAt > RECENT_MS) {
     const { items = [] } = await (await ask('/me/player/recently-played?limit=50', token)).json();
-    recent = { tracks: items.map((item: { track: Track }) => item.track), during, fetchedAt: Date.now() };
+    recent = { plays: items, during, fetchedAt: Date.now() };
   }
-  return recent.tracks;
+  return recent.plays;
 };
 
 /** Null when Spotify isn't connected, or its sign-in has run out. */
@@ -82,7 +84,7 @@ const toSong = (track: Track, playing: boolean) => ({
 const isSong = (track?: Track | null): track is Track =>
   !!track && track.type === 'track' && !track.is_local && !!track.id && !!track.external_urls.spotify;
 
-export default async (req: Request) => {
+export default async () => {
   try {
     if (await isPaused()) return new Response('Songs are unavailable', { status: 503, headers: HEADERS });
     const token = await getAccessToken();
@@ -91,22 +93,14 @@ export default async (req: Request) => {
     // 204 means nothing is open; is_playing is false when a song is paused.
     const now = await ask('/me/player/currently-playing', token);
     const current = now.status === 204 ? null : await now.json();
-    // TEMPORARY: timings for working out why "playing now" sticks, on the test version only
-    if (new URL(req.url).hostname.startsWith('deploy-preview') && new URL(req.url).searchParams.has('timing')) {
-      const last = await (await ask('/me/player/recently-played?limit=5', token)).json();
-      return Response.json({
-        now: Date.now(), status: now.status, is_playing: current?.is_playing, timestamp: current?.timestamp,
-        progress_ms: current?.progress_ms, duration_ms: current?.item?.duration_ms, name: current?.item?.name,
-        type: current?.currently_playing_type, spotifyDate: now.headers.get('date'), cache: now.headers.get('cache-control'), age: now.headers.get('age'),
-        last: last.items.map((i: { played_at: string; track: { name: string; duration_ms: number } }) => [i.track.name, i.played_at, i.track.duration_ms]),
-      }, { headers: { 'Cache-Control': 'no-store' } });
-    }
-    const playing: Track | null = current?.is_playing && isSong(current.item) ? current.item : null;
+    const claimed: Track | null = current?.is_playing && isSong(current.item) ? current.item : null;
+    const plays = await getRecent(token, claimed?.id ?? null);
+    const playing = claimed && !isStuck(claimed.id, current.timestamp, plays) ? claimed : null;
 
     // Songs on repeat are shown once.
     const songs = new Map<string, ReturnType<typeof toSong>>();
     if (playing) songs.set(playing.id as string, toSong(playing, true));
-    for (const track of await getRecent(token, playing?.id ?? null)) {
+    for (const { track } of plays) {
       if (isSong(track) && !songs.has(track.id as string)) songs.set(track.id as string, toSong(track, false));
     }
     return Response.json({ songs: [...songs.values()].slice(0, LIMIT) }, { headers: HEADERS });
