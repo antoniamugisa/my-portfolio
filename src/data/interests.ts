@@ -12,46 +12,14 @@ export interface MediaItem {
   shape?: 'landscape';
 }
 
-/** Color-coded section titles (chip style) + which media types they include */
-export const genreSections = [
-  {
-    id: 'film',
-    label: 'Movies',
-    singular: 'movie',
-    plural: 'movies',
-    types: ['film'] as const,
-  },
-  {
-    id: 'tv',
-    label: 'Shows',
-    singular: 'show',
-    plural: 'shows',
-    types: ['tv'] as const,
-  },
-  {
-    id: 'music',
-    label: 'Albums',
-    singular: 'album',
-    plural: 'albums',
-    types: ['music'] as const,
-  },
-  {
-    id: 'game',
-    label: 'Games',
-    singular: 'game',
-    plural: 'games',
-    types: ['game'] as const,
-  },
-  {
-    id: 'book',
-    label: 'Reads',
-    singular: 'read',
-    plural: 'reads',
-    types: ['book'] as const,
-  },
-] as const;
-
-export type GenreSectionId = (typeof genreSections)[number]['id'] | 'all';
+/** The rows on Recs, in order, each with its heading's colors. */
+export const genreSections: { type: MediaItem['type']; label: string; highlight: string }[] = [
+  { type: 'film', label: 'Movies', highlight: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' },
+  { type: 'tv', label: 'Shows', highlight: 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200' },
+  { type: 'music', label: 'Albums', highlight: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200' },
+  { type: 'game', label: 'Games', highlight: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200' },
+  { type: 'book', label: 'Reads', highlight: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200' },
+];
 
 /** Full Recs history (every item that has appeared), with links where known. Add `image` paths under /images/recs/ when ready. */
 export const mediaItems: MediaItem[] = [
@@ -463,20 +431,3 @@ export const mediaItems: MediaItem[] = [
     image: '/images/recs/mouths-of-rain.webp',
   },
 ];
-
-export function getSectionHighlight(sectionId: (typeof genreSections)[number]['id']): string {
-  switch (sectionId) {
-    case 'film':
-      return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
-    case 'tv':
-      return 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200';
-    case 'music':
-      return 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200';
-    case 'game':
-      return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
-    case 'book':
-      return 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200';
-    default:
-      return 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200';
-  }
-}

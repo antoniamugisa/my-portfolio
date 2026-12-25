@@ -10,7 +10,7 @@ src/data/blog/
 ├── posts/                # Individual blog post files
 │   ├── first-post.ts     # First blog post
 │   ├── 2nd-post.ts       # Second blog post (Moloch's Bargain)
-│   └── template.ts       # Template for new posts
+│   └── 3rd-post.ts       # Third blog post
 └── README.md             # This file
 ```
 

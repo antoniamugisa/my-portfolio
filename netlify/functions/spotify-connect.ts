@@ -47,7 +47,13 @@ export default async (req: Request) => {
     if (!tokens?.refresh_token) return problem('That sign-in ran out. Open /api/spotify/connect to try again.', 400);
 
     const me = await spotifyGet('/me', tokens.access_token);
-    if (!me.ok) return problem('This Spotify account is not allowed to connect.', 403);
+    if (me.status === 403) {
+      return problem(
+        'Spotify refused this account. The app owner needs Premium, and only the owner and people on the app\'s User Management page can connect.',
+        403,
+      );
+    }
+    if (!me.ok) throw new Error(`Spotify answered ${me.status}`);
     const { id } = await me.json();
     const saved = await readConnection();
     if (!id || (saved && saved.connection.ownerId !== id)) {

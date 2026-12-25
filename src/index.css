@@ -2,142 +2,53 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
-
+/* Colors are HSL, so Tailwind can add opacity to them. */
 @layer base {
   :root {
-    /* Custom color palette */
-    --background: 0 0% 100%; /* #f2efe9 - warm off-white */
-    --foreground: 0 0% 15%; /* #262626 - dark gray */
+    /* From the menu to the first line of text on the main pages and each project and company, on wider screens */
+    --under-menu: 49px;
 
-    --card: 0 0% 100%; /* #f2efe9 - warm off-white */
-    --card-foreground: 0 0% 15%; /* #262626 - dark gray */
-
-    --popover: 0 0% 100%; /* #f2efe9 - warm off-white */
-    --popover-foreground: 0 0% 15%; /* #262626 - dark gray */
-
-    /* Primary color - dark gray */
-    --primary: 0 0% 15%; /* #262626 */
-    --primary-foreground: 0 0% 100%; /* white */
-    --primary-glow: 0 0% 25%;
-
-    --secondary: 0 0% 90%; /* #e9e5dc - light warm gray */
-    --secondary-foreground: 0 0% 15%; /* #262626 - dark gray */
-
-    --muted: 0 0% 90%; /* #e9e5dc - light warm gray */
-    --muted-foreground: 0 0% 55%; /* #8c8c8c - medium gray */
-
-    /* Accent colors */
-    --accent: 0 0% 75%; /* #bfbfbd - light gray */
-    --accent-foreground: 0 0% 15%; /* #262626 - dark gray */
-
-    /* Custom colors */
-    --anime-pink: 0 0% 75%; /* #bfbfbd - light gray */
-    --anime-cyan: 0 0% 55%; /* #8c8c8c - medium gray */
-    --anime-purple: 0 0% 15%; /* #262626 - dark gray */
-
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 0 0% 85%; /* #bfbfbd - light gray */
-    --input: 0 0% 85%; /* #bfbfbd - light gray */
-    --ring: 0 0% 15%; /* #262626 - dark gray */
+    --background: 0 0% 100%;
+    --foreground: 0 0% 15%;
+    --card: 0 0% 100%;
+    --primary: 0 0% 15%;
+    --primary-foreground: 0 0% 100%;
+    --muted: 0 0% 90%;
+    --muted-foreground: 0 0% 55%;
+    --accent: 0 0% 75%;
+    --accent-foreground: 0 0% 15%;
+    --border: 0 0% 85%;
+    --input: 0 0% 85%;
+    --ring: 0 0% 15%;
 
     --radius: 0.75rem;
 
-    /* Solid colors instead of gradients */
-    --gradient-primary: #262626; /* #262626 - dark gray */
-    --gradient-secondary: #f2efe9; /* #f2efe9 - warm off-white */
-    --gradient-hero: #f2efe9; /* #f2efe9 - warm off-white */
-    
-    /* Shadows for depth */
     --shadow-glow: 0 0 40px hsl(0 0% 15% / 0.2);
     --shadow-subtle: 0 4px 12px hsl(0 0% 15% / 0.08);
     --shadow-card: 0 8px 32px hsl(0 0% 15% / 0.12);
-
-    /* Animations */
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-bounce: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 222 84% 4%;
-    --sidebar-primary: 222 100% 65%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 210 40% 96%;
-    --sidebar-accent-foreground: 222 84% 4%;
-    --sidebar-border: 214 32% 91%;
-    --sidebar-ring: 222 100% 65%;
   }
 
   .dark {
     color-scheme: dark;
 
     --background: 0 0% 4%;
-    --foreground: 0 0% 95%; /* #f2efe9 - warm off-white */
-
+    --foreground: 0 0% 95%;
     --card: 0 0% 4%;
-    --card-foreground: 0 0% 95%; /* #f2efe9 - warm off-white */
-
-    --popover: 0 0% 7%;
-    --popover-foreground: 0 0% 95%; /* #f2efe9 - warm off-white */
-
-    /* Dark mode primary */
-    --primary: 0 0% 75%; /* #bfbfbd - light gray */
+    --primary: 0 0% 75%;
     --primary-foreground: 0 0% 4%;
-    --primary-glow: 0 0% 85%;
-
-    --secondary: 0 0% 11%;
-    --secondary-foreground: 0 0% 95%; /* #f2efe9 - warm off-white */
-
     --muted: 0 0% 11%;
     --muted-foreground: 0 0% 60%;
-
-    /* Accent colors for dark mode */
-    --accent: 0 0% 55%; /* #8c8c8c - medium gray */
-    --accent-foreground: 0 0% 95%; /* #f2efe9 - warm off-white */
-
-    /* Custom colors for dark mode */
-    --anime-pink: 0 0% 55%; /* #8c8c8c - medium gray */
-    --anime-cyan: 0 0% 75%; /* #bfbfbd - light gray */
-    --anime-purple: 0 0% 95%; /* #f2efe9 - warm off-white */
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 95%;
-
+    --accent: 0 0% 55%;
+    --accent-foreground: 0 0% 95%;
     --border: 0 0% 16%;
     --input: 0 0% 16%;
-    --ring: 0 0% 75%; /* #bfbfbd - light gray */
+    --ring: 0 0% 75%;
 
-    --radius: 0.75rem;
-
-    /* Dark mode solid colors */
-    --gradient-primary: #bfbfbd; /* #bfbfbd - light gray */
-    --gradient-secondary: #0a0a0a;
-    --gradient-hero: #0a0a0a;
-    
-    /* Dark mode shadows */
     --shadow-glow: 0 0 40px hsl(0 0% 75% / 0.3);
     --shadow-subtle: 0 4px 12px hsl(0 0% 0% / 0.3);
     --shadow-card: 0 8px 32px hsl(0 0% 0% / 0.4);
-
-    /* Animations */
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-bounce: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
@@ -148,29 +59,7 @@ All colors MUST be HSL.
 }
 
 @layer utilities {
-  /* Times New Roman for big headings */
   .font-heading {
-    font-family: 'Times New Roman', Times, serif !important;
-  }
-  
-  /* Force Times New Roman for experience heading */
-  .experience-title {
-    font-family: 'Times New Roman', 'Times', 'Liberation Serif', 'DejaVu Serif', serif !important;
-    color: hsl(222 100% 65%) !important;
-  }
-  
-  /* Safe area support for mobile devices */
-  .pb-safe {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-  
-  /* Hide scrollbar but keep functionality */
-  .scrollbar-hide {
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;  /* Firefox */
-  }
-  
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;  /* Chrome, Safari and Opera */
+    font-family: 'Times New Roman', Times, serif;
   }
 }

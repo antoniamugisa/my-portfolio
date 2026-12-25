@@ -103,21 +103,6 @@ export function hourStartTorontoMs(timeMs: number): number {
   return torontoWallClockToUtcMs(p.y, p.mo, p.d, p.h, 0, 0);
 }
 
-/** Milliseconds from start of that Toronto hour [0, 3600000) for typical hours. */
-export function offsetMsIntoHourToronto(timeMs: number): number {
-  return timeMs - hourStartTorontoMs(timeMs);
-}
-
-/** Toronto hour of day (0–23) for an epoch ms. */
-export function torontoHour(timeMs: number): number {
-  return parseTorontoWallParts(timeMs).h;
-}
-
-/** Toronto day of month (1–31) for an epoch ms. */
-export function torontoDayOfMonth(timeMs: number): number {
-  return parseTorontoWallParts(timeMs).d;
-}
-
 /**
  * One simulated hour for playback + deck timestamps, anchored on `day` of the selected month
  * (Toronto). Month-wide slices (`day` null) anchor on the 1st.

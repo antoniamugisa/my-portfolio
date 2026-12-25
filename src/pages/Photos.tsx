@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useRef, useCallback, useLayoutEffect, useMemo, memo } from 'react';
+import { useState, useEffect, useRef, useCallback, useLayoutEffect, useMemo, memo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { X, Compass } from 'lucide-react';
-import { photos } from '@/data/photos';
-import type { Photo } from '@/data/photos/types';
+import { photos, type Photo } from '@/data/photos';
 import { playSound } from '@/lib/sounds';
 
 /** Grid cells per mega-tile (5×5). */
@@ -73,7 +72,6 @@ const MegaTile = memo(function MegaTile({
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors duration-300 flex items-end pointer-events-none">
           <div className="p-2 md:p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 w-full">
             <h3 className="text-white font-semibold text-[10px] md:text-xs mb-0.5 line-clamp-2">{photo.title}</h3>
-            {photo.location && <p className="text-white/80 text-[9px] md:text-[10px]">{photo.location}</p>}
           </div>
         </div>
       </div>
@@ -566,23 +564,6 @@ const Photos = () => {
     return result;
   }, [camX, camY, tileW, photos.length]);
 
-  if (photos.length === 0) {
-    return (
-      <div className="min-h-screen bg-background pt-20 md:pt-24 flex flex-col">
-        <div className="container mx-auto px-4 md:px-6 max-w-5xl flex-grow flex flex-col items-center justify-center py-20">
-          <h1 className="text-4xl font-bold font-heading mb-4 bg-primary bg-clip-text text-transparent text-center">
-            Photos
-          </h1>
-          <p className="text-foreground/70 text-center mb-8">A gallery into my love for film photography.</p>
-          <p className="text-center text-foreground/60">
-            Photo gallery coming soon — add photos to{' '}
-            <code className="text-xs bg-muted px-2 py-1 rounded">src/data/photos/index.ts</code>
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="h-full min-h-0 bg-background flex flex-col overflow-hidden relative">
       <div
@@ -618,7 +599,7 @@ const Photos = () => {
           className="pointer-events-none absolute inset-x-0 bottom-24 z-30 flex justify-center px-4 md:bottom-28"
           aria-hidden
         >
-          <p className="rounded-full border border-border/50 bg-background/85 px-4 py-2 text-[13px] md:text-sm text-foreground/70 shadow-sm backdrop-blur-sm animate-in fade-in duration-500">
+          <p className="rounded-full border border-border/50 bg-background/85 px-4 py-2 text-[13px] md:text-sm text-foreground/70 shadow-sm backdrop-blur-sm animate-fade-in">
             Drag to explore
           </p>
         </div>
@@ -690,26 +671,6 @@ const Photos = () => {
 
               <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-6 text-white">
                 <h3 className="text-xl font-semibold mb-2">{selectedPhotoData.title}</h3>
-                {selectedPhotoData.description && (
-                  <p className="text-white/90 mb-2">{selectedPhotoData.description}</p>
-                )}
-                {selectedPhotoData.location && (
-                  <div className="flex flex-wrap gap-4 text-sm text-white/80">
-                    <span>📍 {selectedPhotoData.location}</span>
-                  </div>
-                )}
-                {selectedPhotoData.tags && selectedPhotoData.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mt-3">
-                    {selectedPhotoData.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="px-2 py-1 bg-white/20 backdrop-blur-sm rounded-full text-white text-xs border border-white/30"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
               </div>
             </div>
 

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
@@ -18,7 +17,7 @@ function CompanyPhoto({ photo, className, priority = false }: { photo: Photo; cl
         decoding="async"
         className="h-auto w-full rounded-lg"
       />
-      {photo.caption && <figcaption className="mt-1.5 text-sm text-foreground/55">{photo.caption}</figcaption>}
+      {photo.caption && <figcaption className="mt-1.5 text-sm text-foreground/65">{photo.caption}</figcaption>}
     </figure>
   );
 }
@@ -31,7 +30,7 @@ const CompanyDetail = () => {
   const [leadPhoto, ...morePhotos] = company.photos;
 
   return (
-    <div className="bg-background pt-20 md:pt-24">
+    <div className="bg-background pt-20 md:pt-[calc(var(--under-menu)+27px)]">
       <Helmet>
         <title>{pageTitle(company.name)}</title>
       </Helmet>
@@ -68,7 +67,7 @@ const CompanyDetail = () => {
             </ul>
             <div className="mt-4 flex flex-wrap gap-2">
               {role.technologies.map((tech) => (
-                <span key={tech} className="rounded-full bg-muted/60 px-2.5 py-0.5 text-xs text-foreground/55">
+                <span key={tech} className="rounded-full bg-muted/60 px-2.5 py-0.5 text-xs text-foreground/65">
                   {tech}
                 </span>
               ))}

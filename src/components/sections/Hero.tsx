@@ -1,5 +1,6 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
+import { SongInText } from '@/components/SongsRow';
+import { useSongs } from '@/hooks/use-songs';
 
 const linkClass =
   'text-foreground underline underline-offset-4 decoration-foreground/30 transition-colors hover:decoration-foreground';
@@ -54,9 +55,11 @@ const contactLinks = [
   { label: 'X (previously Twitter)', href: 'https://x.com/antwomanjjj', icon: socialIcons.x },
 ];
 
-const Hero: React.FC = () => {
+const Hero = () => {
+  const latestSong = useSongs('/')?.[0];
+
   return (
-    <section id="home" className="relative bg-background pt-28 md:pt-32">
+    <section id="home" className="relative bg-background pt-28 md:pt-[calc(var(--under-menu)+71px)]">
       <div className="mx-auto w-full max-w-3xl px-6 text-[15px] md:text-base text-foreground/70 leading-relaxed">
         <div className="flex items-center gap-2.5">
           <img
@@ -68,7 +71,7 @@ const Hero: React.FC = () => {
           />
           <h1 className="font-medium text-foreground">Antonia Mugisa</h1>
         </div>
-        <p className="mt-1.5 text-foreground/60">
+        <p className="mt-1.5 text-foreground/65">
           Software engineer in{' '}
           <span className="whitespace-nowrap">
             Toronto
@@ -90,25 +93,25 @@ const Hero: React.FC = () => {
                 Compass Visas
               </Link>
             </span>
-            , working on the app our team uses to run immigration cases. Clients upload their evidence,
-            lawyers review the case, and AI reads through long petitions and points to the exact page
-            behind everything it flags.
+            , building the app our team uses to run immigration cases. I care about every part of it, from
+            how clients upload their evidence to how the AI shows lawyers the exact page behind everything
+            it flags.
           </p>
           <p>
-            Before that, I interned at{' '}
+            Before that, I spent two summers at{' '}
             <span className="whitespace-nowrap">
               <CompanyLogo src="/images/experience/avanade-logo.webp" />
               <Link to="/experience/avanade" className={linkClass}>
                 Avanade
               </Link>
             </span>
-            , where I built AI search for long documents like leases. You ask a question, it finds the
-            passages that matter, and a language model writes the answer from them. I also automated
-            how software gets deployed to Azure.
+            , building AI search for long, complex documents like
+            leases. It lets people ask a question in their own words and get an answer drawn from the
+            passages that matter.
           </p>
         </div>
 
-        <p className="mt-8 text-foreground/60">When I&apos;m not working, I&apos;m usually:</p>
+        <p className="mt-8 text-foreground/65">When I&apos;m not working, I&apos;m usually:</p>
         <ul className="mt-3 list-disc space-y-1 pl-5 marker:text-foreground/40">
           <li>
             Shooting{' '}
@@ -118,19 +121,37 @@ const Hero: React.FC = () => {
             of my friends, old buildings and the occasional pizza
           </li>
           <li>
+            Making{' '}
+            <Link to="/projects" className={linkClass}>
+              side projects
+            </Link>
+            , like{' '}
+            <Link to="/projects/bike-share-toronto" className={linkClass}>
+              a map of 23 million Toronto bike rides
+            </Link>{' '}
+            and{' '}
+            <Link to="/projects/anidojo" className={linkClass}>
+              a Letterboxd for anime
+            </Link>
+          </li>
+          <li>
+            <Link to="/blog" className={linkClass}>
+              Writing
+            </Link>{' '}
+            about tech, life, and everything in between
+          </li>
+          <li>
             Watching{' '}
             <Link to="/interests" className={linkClass}>
               anime
             </Link>{' '}
             like Jujutsu Kaisen
           </li>
-          <li>Playing God of War or The Last of Us</li>
           <li>
-            Making{' '}
-            <Link to="/projects" className={linkClass}>
-              side projects
-            </Link>
-            , like a Letterboxd for anime
+            <Link to="/interests" className={linkClass}>
+              Listening
+            </Link>{' '}
+            to {latestSong ? <SongInText song={latestSong} linkClass={linkClass} /> : <>whatever&apos;s on repeat</>}
           </li>
           <li>
             Visiting family in{' '}

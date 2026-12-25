@@ -8,13 +8,13 @@ import DalGazetteCaseStudy from './DalGazetteCaseStudy';
 import CompassVisasCaseStudy from './CompassVisasCaseStudy';
 import { anidojoMeta, compassVisasMeta, dalGazetteMeta, emotifMeta } from './otherMeta';
 
-export type CaseStudy = {
+type CaseStudy = {
   meta: CaseStudyMeta;
   /** The write-up. `onOpenMoment` opens the project's live demo at a moment, if it has one. */
   Content: ComponentType<{ onOpenMoment?: (isoLocal: string, rideId?: string) => void }>;
 };
 
-/** Projects written up as long-form case studies, by project id. Others fall back to the standard write-up. */
+/** Every project's write-up, by project id. */
 export const caseStudies: Record<string, CaseStudy> = {
   'bike-share-toronto': { meta: bikeShareMeta, Content: BikeShareCaseStudy },
   emotif: { meta: emotifMeta, Content: EmotifCaseStudy },

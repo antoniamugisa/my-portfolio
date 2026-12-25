@@ -11,15 +11,5 @@ export const blogPosts: BlogPost[] = [
   ...aiWorldPost
 ].sort((a, b) => b.date.localeCompare(a.date));
 
-// Blog categories
-export const blogCategories = [
-  'All',
-  'AI & Machine Learning',
-  'Development',
-  'Career & Growth',
-  'Technology',
-  'Personal'
-];
-
 // Export types
 export type { BlogPost } from './types';

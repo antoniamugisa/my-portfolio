@@ -4,7 +4,6 @@ import { useParams, Navigate } from 'react-router-dom';
 import { Check, Copy, Share } from 'lucide-react';
 import { blogPosts } from '@/data/blog';
 import { useEssayViews } from '@/hooks/use-essay-views';
-import { useToast } from '@/hooks/use-toast';
 import { pageTitle } from '@/lib/pageMeta';
 import ReactMarkdown, { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -142,9 +141,9 @@ const actionClass =
 
 const BlogPost: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const { toast } = useToast();
   const bodyRef = useRef<HTMLDivElement>(null);
-  const [copied, setCopied] = useState(false);
+  const [copyResult, setCopyResult] = useState<'copied' | 'failed' | null>(null);
+  const copied = copyResult === 'copied';
   const copiedTimer = useRef<number>();
 
   const post = blogPosts.find((p) => p.id === id);
@@ -164,14 +163,15 @@ const BlogPost: React.FC = () => {
     }).toUpperCase();
 
   const copyLink = async () => {
+    let result: 'copied' | 'failed' = 'copied';
     try {
       await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      window.clearTimeout(copiedTimer.current);
-      copiedTimer.current = window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast({ title: "Couldn't copy the link", description: 'You can copy it from the address bar instead.' });
+      result = 'failed';
     }
+    setCopyResult(result);
+    window.clearTimeout(copiedTimer.current);
+    copiedTimer.current = window.setTimeout(() => setCopyResult(null), result === 'copied' ? 2000 : 6000);
   };
 
   const share = async () => {
@@ -240,7 +240,7 @@ const BlogPost: React.FC = () => {
           </div>
 
           {/* Article Meta */}
-          <div className="mb-8 flex items-center justify-between text-[15px] text-foreground/60 md:text-base">
+          <div className="mb-8 flex items-center justify-between text-[15px] text-foreground/65 md:text-base">
             <p className="tabular-nums">
               {post.readTime} min read
               {views !== null && ` · ${views.toLocaleString('en-US')} ${views === 1 ? 'view' : 'views'}`}
@@ -255,10 +255,11 @@ const BlogPost: React.FC = () => {
                 <Share className="h-4 w-4" aria-hidden />
               </button>
             </div>
-            <span role="status" className="sr-only">
-              {copied ? 'Link copied' : ''}
-            </span>
           </div>
+          <p role="status" className={copyResult === 'failed' ? '-mt-6 mb-8 text-right text-sm text-foreground/65' : 'sr-only'}>
+            {copied && 'Link copied'}
+            {copyResult === 'failed' && "Couldn't copy the link. You can copy it from the address bar instead."}
+          </p>
 
           {/* Article Content */}
           <div ref={bodyRef} className="break-words [&>:last-child]:mb-0 text-[15px] md:text-base">

@@ -13,16 +13,16 @@ export interface Song {
 const REFRESH_MS = 20_000;
 
 /**
- * What I'm listening to, checked again every 20 seconds while Recs is on screen.
- * Recs stays mounted after you leave it (see PersistentPages), so this goes by the address.
- * Empty until it loads, or if there's nothing to show, so the page can leave the row out.
+ * What I'm listening to, checked again every 20 seconds while `page` is on screen.
+ * Pages stay mounted after you leave them (see Pages in App.tsx), so this goes by the address.
+ * Null until it loads, and empty if there's nothing to show.
  */
-export function useSongs(): Song[] {
-  const [songs, setSongs] = useState<Song[]>([]);
-  const onRecs = useLocation().pathname === '/interests';
+export function useSongs(page: string): Song[] | null {
+  const [songs, setSongs] = useState<Song[] | null>(null);
+  const onPage = useLocation().pathname === page;
 
   useEffect(() => {
-    if (!onRecs) return;
+    if (!onPage) return;
     let cancelled = false;
 
     const refresh = () => {
@@ -37,7 +37,7 @@ export function useSongs(): Song[] {
         })
         .catch(() => {
           // keep the songs already on screen, but don't claim one is still playing
-          if (!cancelled) setSongs((shown) => shown.map((song) => ({ ...song, playing: false })));
+          if (!cancelled) setSongs((shown) => (shown ?? []).map((song) => ({ ...song, playing: false })));
         });
     };
 
@@ -49,7 +49,7 @@ export function useSongs(): Song[] {
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [onRecs]);
+  }, [onPage]);
 
   return songs;
 }

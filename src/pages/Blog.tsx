@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ListPage } from '@/components/ListPage';
 import { blogPosts, type BlogPost } from '@/data/blog';
 import { playSound } from '@/lib/sounds';
 
@@ -23,11 +24,11 @@ const PostRow = ({ post }: { post: BlogPost }) => (
     >
       <div className="min-w-0 flex-1">
         <h3 className="font-normal text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors group-hover:decoration-foreground">{post.title}</h3>
-        <time dateTime={post.date} className="mt-1 block text-sm text-foreground/60 sm:hidden">
+        <time dateTime={post.date} className="mt-1 block text-sm text-foreground/65 sm:hidden">
           {formatDay(post.date)}
         </time>
       </div>
-      <time dateTime={post.date} className="hidden shrink-0 tabular-nums text-foreground/60 sm:block">
+      <time dateTime={post.date} className="hidden shrink-0 tabular-nums text-foreground/65 sm:block">
         {formatDay(post.date)}
       </time>
     </Link>
@@ -35,29 +36,24 @@ const PostRow = ({ post }: { post: BlogPost }) => (
 );
 
 const Blog = () => (
-  <div className="bg-background pt-20 md:pt-24 flex flex-col">
-    <div className="mx-auto w-full max-w-3xl px-6 flex-grow">
-      <section className="pt-8 md:pt-12 text-[15px] md:text-base leading-relaxed">
-        <p className="mb-8 text-foreground/70">My thoughts on tech, life, and everything in between.</p>
-        {postsByYear.map(({ year, posts }) => (
-          <section
-            key={year}
-            aria-labelledby={`posts-${year}`}
-            className="border-t border-border py-4 md:grid md:grid-cols-[6rem_1fr]"
-          >
-            <h2 id={`posts-${year}`} className="pt-2 font-normal tabular-nums text-foreground/60 md:pt-3">
-              {year}
-            </h2>
-            <ul>
-              {posts.map((post) => (
-                <PostRow key={post.id} post={post} />
-              ))}
-            </ul>
-          </section>
-        ))}
+  <ListPage intro="My thoughts on tech, life, and everything in between.">
+    {postsByYear.map(({ year, posts }) => (
+      <section
+        key={year}
+        aria-labelledby={`posts-${year}`}
+        className="border-t border-border py-4 md:grid md:grid-cols-[6rem_1fr]"
+      >
+        <h2 id={`posts-${year}`} className="pt-2 font-normal tabular-nums text-foreground/65 md:pt-3">
+          {year}
+        </h2>
+        <ul>
+          {posts.map((post) => (
+            <PostRow key={post.id} post={post} />
+          ))}
+        </ul>
       </section>
-    </div>
-  </div>
+    ))}
+  </ListPage>
 );
 
 export default Blog;

@@ -7,6 +7,7 @@ export const REDIRECT_URI = 'https://antoniamugisa.com/api/spotify/callback';
 export type Connection = { ownerId: string; refreshToken?: string };
 
 const KEY = 'connection';
+const PAUSE_KEY = 'paused-until';
 const store = () => getStore({ name: 'spotify', consistency: 'strong' });
 
 export const readConnection = async () => {
@@ -17,6 +18,20 @@ export const readConnection = async () => {
 /** With an etag, saves only if nothing else has changed the connection since it was read. */
 export const saveConnection = (connection: Connection, etag?: string) =>
   store().setJSON(KEY, connection, etag ? { onlyIfMatch: etag } : {});
+
+/** True while Spotify has told us to stop asking. Saved, so every copy of the functions waits. */
+export const isPaused = async () => {
+  const until = await store().get(PAUSE_KEY, { type: 'json' });
+  return typeof until === 'number' && until > Date.now();
+};
+
+/** After a 429, waits as long as Spotify says: seconds for a burst, much longer for a used-up quota. */
+export const pauseFor = async (res: Response) => {
+  const seconds = Number(res.headers.get('retry-after')) || 60;
+  await store().setJSON(PAUSE_KEY, Date.now() + seconds * 1000);
+  const { error } = await res.json().catch(() => ({ error: undefined }));
+  console.error(`spotify: ${error?.reason ?? 'rate limited'}, waiting ${seconds} seconds`);
+};
 
 export const spotifyApp = () => {
   const id = process.env.SPOTIFY_CLIENT_ID;
@@ -48,3 +63,10 @@ export const spotifyGet = (path: string, accessToken: string) =>
     headers: { Authorization: `Bearer ${accessToken}` },
     signal: AbortSignal.timeout(5000),
   });
+
+/**
+ * Spotify sometimes freezes on a song and says it's playing long after it ended. `changedAt` is when it last
+ * updated what's playing, so if a different song has finished since then, that answer is out of date.
+ */
+export const isStuck = (songId: string | null, changedAt: number, plays: { track: { id: string | null }; played_at: string }[]) =>
+  plays.some(({ track, played_at }) => track.id !== songId && Date.parse(played_at) > changedAt + 15_000);

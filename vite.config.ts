@@ -1,14 +1,13 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import { componentTagger } from "lovable-tagger";
 
 /** Public Bike Share monthly Parquets; proxied in dev so DuckDB wasm can fetch without browser CORS. */
 const BIKESHARE_R2_ORIGIN =
   "https://pub-6bbf91ee23654c1c827ccee439375a87.r2.dev";
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   optimizeDeps: {
     /** Keep all @deck.gl packages out of the pre-bundle so they share one @luma.gl (avoids “luma.gl has already been initialized”). */
     exclude: [
@@ -49,11 +48,7 @@ export default defineConfig(({ mode }) => ({
       },
     },
   },
-  plugins: [
-    react(),
-    mode === 'development' &&
-    componentTagger(),
-  ].filter(Boolean),
+  plugins: [react()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -70,4 +65,4 @@ export default defineConfig(({ mode }) => ({
       "@luma.gl/shadertools",
     ],
   },
-}));
+});
