@@ -20,8 +20,10 @@ export type Company = {
   position: string;
   years: string;
   location: string;
+  website: string;
   intro: string;
-  image: string;
+  /** Square, shown small beside the name. */
+  logo: string;
   /** Newest first. */
   roles: Role[];
   /** The first one opens the page and the rest go below the roles. */
@@ -36,14 +38,15 @@ export const companies: Company[] = [
     position: 'Software Engineer',
     years: '2025 - Present',
     location: 'Toronto, ON',
-    intro: 'I build the software an immigration firm runs on, from the first signed agreement to the filed petition.',
-    image: '/images/experience/compass-visas.webp',
+    website: 'https://compassvisas.com',
+    intro: 'I work on the app the Compass team uses to take immigration cases from signed agreements to filed petitions.',
+    logo: '/images/experience/compass-visas-logo.webp',
     roles: [
       {
         title: 'Software Engineer',
         duration: 'Oct 2025 - Present',
         highlights: [
-          "Build and ship the case management platform the firm runs on, taking each case from signed agreement to filed petition. It's in daily use, with 100+ clients and 200 cases so far.",
+          "Build and ship the case management app. It's in daily use, with 100+ clients and 200 cases so far.",
           'Built AI petition review on the Claude API. It reads long PDFs in chunks and backs every finding with a verified quote linked to its source page.',
           'Built an extraction pipeline across OpenAI and Claude models that pulls structured roles and metrics from client resumes and meeting notes.',
           "Designed the permissions that keep an employer to its own part of a client's case, and a model that lets returning clients open a new case without touching the one already filed.",
@@ -61,8 +64,9 @@ export const companies: Company[] = [
     position: 'Software Engineer Intern',
     years: '2023 - 2024',
     location: 'Halifax, NS',
-    intro: 'Two summers as a software engineer intern. The first was cloud infrastructure and deployments, the second was AI search.',
-    image: '/images/experience/avanade.webp',
+    website: 'https://www.avanade.com',
+    intro: 'I spent two summers at Avanade, the first on cloud infrastructure and deployments and the second on AI search.',
+    logo: '/images/experience/avanade-logo.webp',
     roles: [
       {
         title: 'Summer 2024: AI search',
