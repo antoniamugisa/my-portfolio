@@ -107,7 +107,7 @@ const Hero = () => {
             </span>
             , building AI search for long, complex documents like
             leases. It lets people ask a question in their own words and get an answer drawn from the
-            passages that matter, instead of reading the whole thing.
+            passages that matter.
           </p>
         </div>
 
