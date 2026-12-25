@@ -138,7 +138,7 @@ const Hero = () => {
             <Link to="/blog" className={linkClass}>
               Writing
             </Link>{' '}
-            down my thoughts on AI and how things change
+            about tech, life, and everything in between
           </li>
           <li>
             Watching{' '}
