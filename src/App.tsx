@@ -121,18 +121,18 @@ const AppContent = () => {
     if (prev !== pathname) window.scrollTo(0, 0);
   }, [pathname, hash]);
 
-  const height = pathname === '/photos' ? 'h-dvh' : pathname === '/' ? 'min-h-svh pb-8 md:pb-1' : 'min-h-svh pb-16 md:pb-24';
+  const height = pathname === '/photos' ? 'h-dvh' : pathname === '/' ? 'min-h-svh pb-14 lg:pb-1' : 'min-h-svh pb-16 md:pb-24';
 
   return (
     <>
       {isLoading && <Preloader />}
       <div
-        className={`flex flex-col ${height} bg-background text-foreground transition-opacity duration-300 ${
+        className={`relative flex flex-col ${height} bg-background text-foreground transition-opacity duration-300 ${
           isLoading ? 'opacity-0' : 'opacity-100'
         }`}
       >
         <Navigation />
-        <VersionMark />
+        <VersionMark onPhotos={pathname === '/photos'} />
         <Pages />
       </div>
     </>
