@@ -29,13 +29,13 @@ const OpenLetterboxd = () => (
 const RecsRow = ({ type, label, highlight, priority }: (typeof genreSections)[number] & { priority: boolean }) => {
   const [year, setYear] = useState<YearChoice>('all');
   const items = mediaItems.filter((item) => item.type === type);
-  const shown = year === 'all' ? items : items.filter((item) => item.added === year);
+  const shown = year === 'all' ? items : items.filter((item) => item.year === year);
 
   return (
     <ScrollRow
       heading={<h2 className={`${highlightClass} ${highlight}`}>{label}</h2>}
       aside={type === 'film' ? <OpenLetterboxd /> : undefined}
-      filter={<YearFilter label={`Filter ${label} by year`} years={items.map((item) => item.added)} value={year} onChange={setYear} />}
+      filter={<YearFilter label={`Filter ${label} by year`} years={items.map((item) => item.year)} value={year} onChange={setYear} />}
       cardsKey={year}
     >
       {shown.map((item, index) => (
