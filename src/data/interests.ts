@@ -10,6 +10,8 @@ export interface MediaItem {
   url?: string;
   /** Card shape; defaults to portrait (square for albums) */
   shape?: 'landscape';
+  /** Books stand spine out on Recs. Colors come from the cover; width is in px. */
+  spine?: { background: string; color: string; width: number };
 }
 
 /** The rows on Recs, in order, each with its heading's colors. */
@@ -243,6 +245,15 @@ export const mediaItems: MediaItem[] = [
     url: 'https://www.netflix.com/title/81091393',
     image: '/images/recs/demon-slayer.webp',
   },
+  {
+    id: 'silicon-valley',
+    title: 'Silicon Valley',
+    type: 'tv',
+    description: 'TV Series',
+    author: 'Mike Judge, John Altschuler, Dave Krinsky',
+    url: 'https://www.hbo.com/silicon-valley',
+    image: '/images/recs/silicon-valley.webp',
+  },
 
   // —— Music ——
   {
@@ -441,6 +452,7 @@ export const mediaItems: MediaItem[] = [
     author: 'Briona Simone Jones',
     url: 'https://thenewpress.org/books/mouths-of-rain/',
     image: '/images/recs/mouths-of-rain.webp',
+    spine: { background: '#1f4e79', color: '#ffd35c', width: 48 },
   },
   {
     id: 'pineapple-street',
@@ -450,6 +462,7 @@ export const mediaItems: MediaItem[] = [
     author: 'Jenny Jackson',
     url: 'https://www.penguinrandomhouse.com/books/702704/pineapple-street-by-jenny-jackson/',
     image: '/images/recs/pineapple-street.webp',
+    spine: { background: '#e86aa6', color: '#2b0f1e', width: 42 },
   },
   {
     id: 'a-history-of-burning',
@@ -459,6 +472,7 @@ export const mediaItems: MediaItem[] = [
     author: 'Janika Oza',
     url: 'https://www.hachettebookgroup.com/titles/janika-oza/a-history-of-burning/9781538724262/',
     image: '/images/recs/a-history-of-burning.webp',
+    spine: { background: '#b12617', color: '#ffe0b0', width: 46 },
   },
   {
     id: 'intermezzo',
@@ -468,5 +482,6 @@ export const mediaItems: MediaItem[] = [
     author: 'Sally Rooney',
     url: 'https://us.macmillan.com/books/9780374602635/intermezzo/',
     image: '/images/recs/intermezzo.webp',
+    spine: { background: '#fdd307', color: '#1a1712', width: 52 },
   },
 ];

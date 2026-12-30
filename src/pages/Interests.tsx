@@ -1,3 +1,4 @@
+import { BookSpine } from '@/components/BookSpine';
 import { ListPage } from '@/components/ListPage';
 import { ScrollRow } from '@/components/ScrollRow';
 import { SongsRow } from '@/components/SongsRow';
@@ -20,9 +21,13 @@ const Interests = () => {
           <ScrollRow key={type} heading={<h2 className={`${highlightClass} ${highlight}`}>{label}</h2>}>
             {mediaItems
               .filter((item) => item.type === type)
-              .map((item, itemIndex) => (
-                <MediaCard key={item.id} item={item} priority={sectionIndex === 0 && itemIndex < 4} />
-              ))}
+              .map((item, itemIndex) =>
+                item.spine && item.image ? (
+                  <BookSpine key={item.id} title={item.title} author={item.author} url={item.url} image={item.image} spine={item.spine} />
+                ) : (
+                  <MediaCard key={item.id} item={item} priority={sectionIndex === 0 && itemIndex < 4} />
+                ),
+              )}
           </ScrollRow>
         ))}
       </div>
