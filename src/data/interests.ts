@@ -245,6 +245,15 @@ export const mediaItems: MediaItem[] = [
 
   // —— Music ——
   {
+    id: 'mud',
+    title: 'Mud',
+    type: 'music',
+    description: 'Album',
+    author: 'Remi Wolf',
+    url: 'https://open.spotify.com/album/19cvoEE5d3pMkxLFL5TsAG',
+    image: '/images/recs/mud.webp',
+  },
+  {
     id: 'pulse',
     title: 'PULSE',
     type: 'music',
