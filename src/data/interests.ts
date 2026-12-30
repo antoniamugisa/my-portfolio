@@ -22,7 +22,7 @@ export const genreSections: { type: MediaItem['type']; label: string; highlight:
   { type: 'essay', label: 'Essays', highlight: 'bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200' },
 ];
 
-/** Full Recs history (every item that has appeared), with links where known. Add `image` paths under /images/recs/ when ready. */
+/** Full Recs history (every item that has appeared), with links where known. New recs go at the front of their section. Add `image` paths under /images/recs/ when ready. */
 export const mediaItems: MediaItem[] = [
   // —— Film ——
   {
@@ -145,6 +145,15 @@ export const mediaItems: MediaItem[] = [
 
   // —— Series ——
   {
+    id: 'silicon-valley',
+    title: 'Silicon Valley',
+    type: 'tv',
+    description: 'TV Series',
+    author: 'Mike Judge, John Altschuler, Dave Krinsky',
+    url: 'https://www.hbo.com/silicon-valley',
+    image: '/images/recs/silicon-valley.webp',
+  },
+  {
     id: 'severance',
     title: 'Severance',
     type: 'tv',
@@ -242,15 +251,6 @@ export const mediaItems: MediaItem[] = [
     author: 'Koyoharu Gotouge',
     url: 'https://www.netflix.com/title/81091393',
     image: '/images/recs/demon-slayer.webp',
-  },
-  {
-    id: 'silicon-valley',
-    title: 'Silicon Valley',
-    type: 'tv',
-    description: 'TV Series',
-    author: 'Mike Judge, John Altschuler, Dave Krinsky',
-    url: 'https://www.hbo.com/silicon-valley',
-    image: '/images/recs/silicon-valley.webp',
   },
 
   // —— Music ——
@@ -443,13 +443,13 @@ export const mediaItems: MediaItem[] = [
 
   // —— Books ——
   {
-    id: 'mouths-of-rain',
-    title: 'Mouths of Rain',
+    id: 'intermezzo',
+    title: 'Intermezzo',
     type: 'book',
     description: 'Book',
-    author: 'Briona Simone Jones',
-    url: 'https://thenewpress.org/books/mouths-of-rain/',
-    image: '/images/recs/mouths-of-rain.webp',
+    author: 'Sally Rooney',
+    url: 'https://us.macmillan.com/books/9780374602635/intermezzo/',
+    image: '/images/recs/intermezzo.webp',
   },
   {
     id: 'pineapple-street',
@@ -470,12 +470,12 @@ export const mediaItems: MediaItem[] = [
     image: '/images/recs/a-history-of-burning.webp',
   },
   {
-    id: 'intermezzo',
-    title: 'Intermezzo',
+    id: 'mouths-of-rain',
+    title: 'Mouths of Rain',
     type: 'book',
     description: 'Book',
-    author: 'Sally Rooney',
-    url: 'https://us.macmillan.com/books/9780374602635/intermezzo/',
-    image: '/images/recs/intermezzo.webp',
+    author: 'Briona Simone Jones',
+    url: 'https://thenewpress.org/books/mouths-of-rain/',
+    image: '/images/recs/mouths-of-rain.webp',
   },
 ];
