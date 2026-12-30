@@ -1,12 +1,25 @@
+import { useState } from 'react';
 import { ListPage } from '@/components/ListPage';
 import { ScrollRow } from '@/components/ScrollRow';
 import { SongsRow } from '@/components/SongsRow';
+import { YearFilter, type YearChoice } from '@/components/YearFilter';
 import { useSongs } from '@/hooks/use-songs';
 import { mediaItems, genreSections, type MediaItem } from '@/data/interests';
 
 const highlightClass = 'inline-block rounded px-2.5 py-1 font-normal text-[15px] md:text-base';
 
+/** Everything, then each year from the newest. */
+const yearOptions: { year: YearChoice; count: number }[] = [
+  { year: 'all', count: mediaItems.length },
+  ...[...new Set(mediaItems.map((item) => item.added))]
+    .sort((a, b) => b - a)
+    .map((year) => ({ year, count: mediaItems.filter((item) => item.added === year).length })),
+];
+
 const Interests = () => {
+  const [year, setYear] = useState<YearChoice>('all');
+  const shown = year === 'all' ? mediaItems : mediaItems.filter((item) => item.added === year);
+  const sections = genreSections.filter(({ type }) => shown.some((item) => item.type === type));
   const songs = useSongs('/interests');
 
   return (
@@ -16,9 +29,10 @@ const Interests = () => {
           songs={songs}
           heading={<h2 className={`${highlightClass} bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200`}>Lately playing</h2>}
         />
-        {genreSections.map(({ type, label, highlight }, sectionIndex) => (
-          <ScrollRow key={type} heading={<h2 className={`${highlightClass} ${highlight}`}>{label}</h2>}>
-            {mediaItems
+        <YearFilter options={yearOptions} value={year} onChange={setYear} />
+        {sections.map(({ type, label, highlight }, sectionIndex) => (
+          <ScrollRow key={`${type}-${year}`} heading={<h2 className={`${highlightClass} ${highlight}`}>{label}</h2>}>
+            {shown
               .filter((item) => item.type === type)
               .map((item, itemIndex) => (
                 <MediaCard key={item.id} item={item} priority={sectionIndex === 0 && itemIndex < 4} />
