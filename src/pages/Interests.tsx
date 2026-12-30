@@ -1,10 +1,49 @@
+import { useState } from 'react';
 import { ListPage } from '@/components/ListPage';
+import { OpenGoodreads, OpenLetterboxd, OpenSpotify, OpenSubstack } from '@/components/ProfileLinks';
 import { ScrollRow } from '@/components/ScrollRow';
 import { SongsRow } from '@/components/SongsRow';
+import { RecsFilter } from '@/components/RecsFilter';
 import { useSongs } from '@/hooks/use-songs';
 import { mediaItems, genreSections, type MediaItem } from '@/data/interests';
+import { pickRecs, type RecsChoice } from '@/lib/pick-recs';
 
 const highlightClass = 'inline-block rounded px-2.5 py-1 font-normal text-[15px] md:text-base';
+
+/** Where to find more of what I log, for the kinds that have somewhere. */
+const profileLinks: Partial<Record<MediaItem['type'], JSX.Element>> = {
+  film: <OpenLetterboxd />,
+  music: <OpenSpotify compact />,
+  book: <OpenGoodreads />,
+  essay: <OpenSubstack />,
+};
+
+/** One kind of rec, with its own filter. */
+const RecsRow = ({ type, label, highlight, priority }: (typeof genreSections)[number] & { priority: boolean }) => {
+  const [choice, setChoice] = useState<RecsChoice>('all');
+  const items = mediaItems.filter((item) => item.type === type);
+  const shown = pickRecs(items, choice);
+
+  return (
+    <ScrollRow
+      heading={<h2 className={`${highlightClass} ${highlight}`}>{label}</h2>}
+      filter={
+        <RecsFilter
+          label={`Filter ${label}`}
+          items={items}
+          value={choice}
+          onChange={setChoice}
+          aside={profileLinks[type]}
+        />
+      }
+      cardsKey={choice}
+    >
+      {shown.map((item, index) => (
+        <MediaCard key={item.id} item={item} priority={priority && index < 4} />
+      ))}
+    </ScrollRow>
+  );
+};
 
 const Interests = () => {
   const songs = useSongs('/interests');
@@ -16,14 +55,8 @@ const Interests = () => {
           songs={songs}
           heading={<h2 className={`${highlightClass} bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200`}>Lately playing</h2>}
         />
-        {genreSections.map(({ type, label, highlight }, sectionIndex) => (
-          <ScrollRow key={type} heading={<h2 className={`${highlightClass} ${highlight}`}>{label}</h2>}>
-            {mediaItems
-              .filter((item) => item.type === type)
-              .map((item, itemIndex) => (
-                <MediaCard key={item.id} item={item} priority={sectionIndex === 0 && itemIndex < 4} />
-              ))}
-          </ScrollRow>
+        {genreSections.map((section, index) => (
+          <RecsRow key={section.type} {...section} priority={index === 0} />
         ))}
       </div>
     </ListPage>
