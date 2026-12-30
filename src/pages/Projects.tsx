@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ListPage } from '@/components/ListPage';
+import { YearFilter } from '@/components/YearFilter';
 import { projects } from '@/data/projects';
+import { useYearFilter } from '@/hooks/use-year-filter';
 import { playSound } from '@/lib/sounds';
 
 function PreviewVideo({
@@ -59,13 +61,15 @@ function PreviewVideo({
 }
 
 const Projects = () => {
+  const { shown, filter } = useYearFilter(projects, (project) => [Number(project.date.slice(0, 4))]);
   // Collect video indices so we can stagger only video cards, not static ones.
   let videoOrder = 0;
 
   return (
     <ListPage wide introGap="mb-6" intro="Things I've built that I'm proud of and still like talking about.">
-      <div className="grid md:grid-cols-2 gap-6 md:gap-8">
-        {projects.map((project, index) => {
+      <YearFilter {...filter} />
+      <div className="mt-6 grid md:grid-cols-2 gap-6 md:mt-8 md:gap-8">
+        {shown.map((project, index) => {
           const previewVideo = project.thumbnailVideo || project.demoVideo;
           const fitToVideo = project.thumbnailFit === 'contain';
           const priority = index < 2;

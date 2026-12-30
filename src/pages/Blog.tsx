@@ -1,13 +1,15 @@
 import { Link } from 'react-router-dom';
 import { ListPage } from '@/components/ListPage';
+import { YearFilter } from '@/components/YearFilter';
 import { blogPosts, type BlogPost } from '@/data/blog';
+import { useYearFilter } from '@/hooks/use-year-filter';
 import { playSound } from '@/lib/sounds';
 
 const formatDay = (date: string) =>
   new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 /** Posts arrive newest first, so the years come out newest first too. */
-const postsByYear = blogPosts.reduce<{ year: string; posts: BlogPost[] }[]>((groups, post) => {
+const byYear = (posts: BlogPost[]) => posts.reduce<{ year: string; posts: BlogPost[] }[]>((groups, post) => {
   const year = post.date.slice(0, 4);
   const current = groups[groups.length - 1];
   if (current?.year === year) current.posts.push(post);
@@ -35,25 +37,30 @@ const PostRow = ({ post }: { post: BlogPost }) => (
   </li>
 );
 
-const Blog = () => (
-  <ListPage intro="My thoughts on tech, life, and everything in between.">
-    {postsByYear.map(({ year, posts }) => (
-      <section
-        key={year}
-        aria-labelledby={`posts-${year}`}
-        className="border-t border-border py-4 md:grid md:grid-cols-[6rem_1fr]"
-      >
-        <h2 id={`posts-${year}`} className="pt-2 font-normal tabular-nums text-foreground/65 md:pt-3">
-          {year}
-        </h2>
-        <ul>
-          {posts.map((post) => (
-            <PostRow key={post.id} post={post} />
-          ))}
-        </ul>
-      </section>
-    ))}
-  </ListPage>
-);
+const Blog = () => {
+  const { shown, filter } = useYearFilter(blogPosts, (post) => [Number(post.date.slice(0, 4))]);
+
+  return (
+    <ListPage intro="My thoughts on tech, life, and everything in between.">
+      <YearFilter {...filter} />
+      {byYear(shown).map(({ year, posts }) => (
+        <section
+          key={year}
+          aria-labelledby={`posts-${year}`}
+          className="border-t border-border py-4 first-of-type:border-t-0 md:grid md:grid-cols-[6rem_1fr]"
+        >
+          <h2 id={`posts-${year}`} className="pt-2 font-normal tabular-nums text-foreground/65 md:pt-3">
+            {year}
+          </h2>
+          <ul>
+            {posts.map((post) => (
+              <PostRow key={post.id} post={post} />
+            ))}
+          </ul>
+        </section>
+      ))}
+    </ListPage>
+  );
+};
 
 export default Blog;

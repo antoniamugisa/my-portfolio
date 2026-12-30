@@ -1,10 +1,10 @@
-import { useState } from 'react';
 import { ListPage } from '@/components/ListPage';
 import { ProfileLink } from '@/components/ProfileLink';
 import { ScrollRow } from '@/components/ScrollRow';
 import { SongsRow } from '@/components/SongsRow';
-import { YearFilter, type YearChoice } from '@/components/YearFilter';
+import { YearFilter } from '@/components/YearFilter';
 import { useSongs } from '@/hooks/use-songs';
+import { useYearFilter } from '@/hooks/use-year-filter';
 import { mediaItems, genreSections, type MediaItem } from '@/data/interests';
 
 const highlightClass = 'inline-block rounded px-2.5 py-1 font-normal text-[15px] md:text-base';
@@ -25,17 +25,8 @@ const OpenLetterboxd = () => (
   </ProfileLink>
 );
 
-/** Everything, then each year from the newest. */
-const yearOptions: { year: YearChoice; count: number }[] = [
-  { year: 'all', count: mediaItems.length },
-  ...[...new Set(mediaItems.map((item) => item.added))]
-    .sort((a, b) => b - a)
-    .map((year) => ({ year, count: mediaItems.filter((item) => item.added === year).length })),
-];
-
 const Interests = () => {
-  const [year, setYear] = useState<YearChoice>('all');
-  const shown = year === 'all' ? mediaItems : mediaItems.filter((item) => item.added === year);
+  const { shown, filter } = useYearFilter(mediaItems, (item) => [item.added]);
   const sections = genreSections.filter(({ type }) => shown.some((item) => item.type === type));
   const songs = useSongs('/interests');
 
@@ -46,10 +37,10 @@ const Interests = () => {
           songs={songs}
           heading={<h2 className={`${highlightClass} bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200`}>Lately playing</h2>}
         />
-        <YearFilter options={yearOptions} value={year} onChange={setYear} />
+        <YearFilter {...filter} />
         {sections.map(({ type, label, highlight }, sectionIndex) => (
           <ScrollRow
-            key={`${type}-${year}`}
+            key={`${type}-${filter.value}`}
             heading={<h2 className={`${highlightClass} ${highlight}`}>{label}</h2>}
             aside={type === 'film' ? <OpenLetterboxd /> : undefined}
           >

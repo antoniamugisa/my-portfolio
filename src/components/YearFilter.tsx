@@ -1,12 +1,12 @@
-export type YearChoice = number | 'all';
+import type { YearChoice } from '@/hooks/use-year-filter';
 
-/** Years in a row, each with how many recs it has, over a thin line. The chosen one sits in a pill. */
+/** Years in a row, each with how many items it has, over a thin line. The chosen one sits in a pill. */
 export const YearFilter = ({ options, value, onChange }: {
   options: { year: YearChoice; count: number }[];
   value: YearChoice;
   onChange: (year: YearChoice) => void;
 }) => (
-  <div role="group" aria-label="Filter recs by year" className="overflow-x-auto border-b border-border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+  <div role="group" aria-label="Filter by year" className="overflow-x-auto border-b border-border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
     <div className="flex w-max gap-1 pb-2">
       {options.map(({ year, count }) => {
         const chosen = year === value;
