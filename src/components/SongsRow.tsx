@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { ProfileLink } from '@/components/ProfileLink';
 import { ScrollRow } from '@/components/ScrollRow';
 import type { Song } from '@/hooks/use-songs';
 
@@ -14,15 +15,9 @@ const SpotifyIcon = () => (
 );
 
 const OpenSpotify = () => (
-  <a
-    href="https://open.spotify.com/user/31m6liqic4kaca7pm4fot7c53juq"
-    target="_blank"
-    rel="noopener noreferrer"
-    className="inline-flex shrink-0 items-center gap-2 text-sm text-foreground/70 transition-colors hover:text-foreground"
-  >
-    <SpotifyIcon />
+  <ProfileLink href="https://open.spotify.com/user/31m6liqic4kaca7pm4fot7c53juq" icon={<SpotifyIcon />}>
     Open Spotify
-  </a>
+  </ProfileLink>
 );
 
 /** Move for a few seconds, then hold still so they don't distract from reading. */

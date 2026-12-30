@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ListPage } from '@/components/ListPage';
+import { ProfileLink } from '@/components/ProfileLink';
 import { ScrollRow } from '@/components/ScrollRow';
 import { SongsRow } from '@/components/SongsRow';
 import { YearFilter, type YearChoice } from '@/components/YearFilter';
@@ -7,6 +8,22 @@ import { useSongs } from '@/hooks/use-songs';
 import { mediaItems, genreSections, type MediaItem } from '@/data/interests';
 
 const highlightClass = 'inline-block rounded px-2.5 py-1 font-normal text-[15px] md:text-base';
+
+const LETTERBOXD_ICON =
+  'M8.224 14.352a4.447 4.447 0 0 1-3.775 2.092C1.992 16.444 0 14.454 0 12s1.992-4.444 4.45-4.444c1.592 0 2.988.836 3.774 2.092-.427.682-.673 1.488-.673 2.352s.246 1.67.673 2.352zM15.101 12c0-.864.247-1.67.674-2.352-.786-1.256-2.183-2.092-3.775-2.092s-2.989.836-3.775 2.092c.427.682.674 1.488.674 2.352s-.247 1.67-.674 2.352c.786 1.256 2.183 2.092 3.775 2.092s2.989-.836 3.775-2.092A4.42 4.42 0 0 1 15.1 12zm4.45-4.444a4.447 4.447 0 0 0-3.775 2.092c.427.682.673 1.488.673 2.352s-.246 1.67-.673 2.352a4.447 4.447 0 0 0 3.775 2.092C22.008 16.444 24 14.454 24 12s-1.992-4.444-4.45-4.444z';
+
+const OpenLetterboxd = () => (
+  <ProfileLink
+    href="https://letterboxd.com/antoniamugisa/"
+    icon={
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className="h-[21px] w-[21px] shrink-0 text-foreground">
+        <path d={LETTERBOXD_ICON} />
+      </svg>
+    }
+  >
+    Open Letterboxd
+  </ProfileLink>
+);
 
 /** Everything, then each year from the newest. */
 const yearOptions: { year: YearChoice; count: number }[] = [
@@ -31,7 +48,11 @@ const Interests = () => {
         />
         <YearFilter options={yearOptions} value={year} onChange={setYear} />
         {sections.map(({ type, label, highlight }, sectionIndex) => (
-          <ScrollRow key={`${type}-${year}`} heading={<h2 className={`${highlightClass} ${highlight}`}>{label}</h2>}>
+          <ScrollRow
+            key={`${type}-${year}`}
+            heading={<h2 className={`${highlightClass} ${highlight}`}>{label}</h2>}
+            aside={type === 'film' ? <OpenLetterboxd /> : undefined}
+          >
             {shown
               .filter((item) => item.type === type)
               .map((item, itemIndex) => (
