@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ListPage } from '@/components/ListPage';
 import { ProfileLink } from '@/components/ProfileLink';
 import { ScrollRow } from '@/components/ScrollRow';
-import { SongsRow } from '@/components/SongsRow';
+import { OpenSpotify, SongsRow } from '@/components/SongsRow';
 import { RecsFilter } from '@/components/RecsFilter';
 import { useSongs } from '@/hooks/use-songs';
 import { mediaItems, genreSections, type MediaItem } from '@/data/interests';
@@ -29,6 +29,12 @@ const OpenLetterboxd = () => (
   </ProfileLink>
 );
 
+/** Where to find more of what I log, for the kinds that have somewhere. */
+const profileLinks: Partial<Record<MediaItem['type'], JSX.Element>> = {
+  film: <OpenLetterboxd />,
+  music: <OpenSpotify compact />,
+};
+
 /** One kind of rec, with its own filter. */
 const RecsRow = ({ type, label, highlight, priority }: (typeof genreSections)[number] & { priority: boolean }) => {
   const [choice, setChoice] = useState<RecsChoice>('all');
@@ -44,7 +50,7 @@ const RecsRow = ({ type, label, highlight, priority }: (typeof genreSections)[nu
           items={items}
           value={choice}
           onChange={setChoice}
-          aside={type === 'film' ? <OpenLetterboxd /> : undefined}
+          aside={profileLinks[type]}
         />
       }
       cardsKey={choice}

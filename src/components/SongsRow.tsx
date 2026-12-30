@@ -14,9 +14,10 @@ const SpotifyIcon = () => (
   </svg>
 );
 
-const OpenSpotify = () => (
+/** `compact` leaves just the icon on phones, for when it shares a line with a filter. */
+export const OpenSpotify = ({ compact = false }: { compact?: boolean }) => (
   <ProfileLink href="https://open.spotify.com/user/31m6liqic4kaca7pm4fot7c53juq" icon={<SpotifyIcon />}>
-    Open Spotify
+    <span className={compact ? 'sr-only sm:not-sr-only' : undefined}>Open Spotify</span>
   </ProfileLink>
 );
 
