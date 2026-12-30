@@ -35,4 +35,7 @@ export const photos: Photo[] = [
   photo('photo-17', "Ardmore's", 'C653795-R1-32-33'),
   photo('photo-18', 'Sweet, sweet Rameen', 'C904134-R1-18-19A'),
   photo('photo-19', 'Kaitlyn and I at her birthday. I look good here lol', 'C904134-R1-28-29A'),
+  photo('photo-20', 'The Himalaya ride at the fair', 'C459233-R3-21-19A'),
+  photo('photo-21', 'Taylor Swift night lol', 'C459233-R3-16-14A'),
+  photo('photo-22', 'Sunset at a club overlooking the water, Halifax', 'C489517-R1-22-24'),
 ];
