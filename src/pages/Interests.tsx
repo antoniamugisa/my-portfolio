@@ -1,10 +1,10 @@
+import { useState } from 'react';
 import { ListPage } from '@/components/ListPage';
 import { ProfileLink } from '@/components/ProfileLink';
 import { ScrollRow } from '@/components/ScrollRow';
 import { SongsRow } from '@/components/SongsRow';
-import { YearFilter } from '@/components/YearFilter';
+import { YearFilter, type YearChoice } from '@/components/YearFilter';
 import { useSongs } from '@/hooks/use-songs';
-import { useYearFilter } from '@/hooks/use-year-filter';
 import { mediaItems, genreSections, type MediaItem } from '@/data/interests';
 
 const highlightClass = 'inline-block rounded px-2.5 py-1 font-normal text-[15px] md:text-base';
@@ -25,9 +25,27 @@ const OpenLetterboxd = () => (
   </ProfileLink>
 );
 
+/** One kind of rec, with its own year filter. */
+const RecsRow = ({ type, label, highlight, priority }: (typeof genreSections)[number] & { priority: boolean }) => {
+  const [year, setYear] = useState<YearChoice>('all');
+  const items = mediaItems.filter((item) => item.type === type);
+  const shown = year === 'all' ? items : items.filter((item) => item.added === year);
+
+  return (
+    <ScrollRow
+      heading={<h2 className={`${highlightClass} ${highlight}`}>{label}</h2>}
+      aside={type === 'film' ? <OpenLetterboxd /> : undefined}
+      filter={<YearFilter label={`Filter ${label} by year`} years={items.map((item) => item.added)} value={year} onChange={setYear} />}
+      cardsKey={year}
+    >
+      {shown.map((item, index) => (
+        <MediaCard key={item.id} item={item} priority={priority && index < 4} />
+      ))}
+    </ScrollRow>
+  );
+};
+
 const Interests = () => {
-  const { shown, filter } = useYearFilter(mediaItems, (item) => [item.added]);
-  const sections = genreSections.filter(({ type }) => shown.some((item) => item.type === type));
   const songs = useSongs('/interests');
 
   return (
@@ -37,19 +55,8 @@ const Interests = () => {
           songs={songs}
           heading={<h2 className={`${highlightClass} bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200`}>Lately playing</h2>}
         />
-        <YearFilter {...filter} />
-        {sections.map(({ type, label, highlight }, sectionIndex) => (
-          <ScrollRow
-            key={`${type}-${filter.value}`}
-            heading={<h2 className={`${highlightClass} ${highlight}`}>{label}</h2>}
-            aside={type === 'film' ? <OpenLetterboxd /> : undefined}
-          >
-            {shown
-              .filter((item) => item.type === type)
-              .map((item, itemIndex) => (
-                <MediaCard key={item.id} item={item} priority={sectionIndex === 0 && itemIndex < 4} />
-              ))}
-          </ScrollRow>
+        {genreSections.map((section, index) => (
+          <RecsRow key={section.type} {...section} priority={index === 0} />
         ))}
       </div>
     </ListPage>
