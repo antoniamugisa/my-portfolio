@@ -10,7 +10,7 @@ export interface MediaItem {
   url?: string;
   /** Card shape; defaults to portrait (square for albums) */
   shape?: 'landscape';
-  /** Books stand spine out on Recs. Colors come from the cover; width is in px. */
+  /** Books stand spine out on Recs. Colors go with the cover; width is in px and follows the page count. */
   spine?: { background: string; color: string; width: number };
 }
 
@@ -452,7 +452,7 @@ export const mediaItems: MediaItem[] = [
     author: 'Briona Simone Jones',
     url: 'https://thenewpress.org/books/mouths-of-rain/',
     image: '/images/recs/mouths-of-rain.webp',
-    spine: { background: '#1f4e79', color: '#ffd35c', width: 48 },
+    spine: { background: '#1f4e79', color: '#ffd35c', width: 30 },
   },
   {
     id: 'pineapple-street',
@@ -462,7 +462,7 @@ export const mediaItems: MediaItem[] = [
     author: 'Jenny Jackson',
     url: 'https://www.penguinrandomhouse.com/books/702704/pineapple-street-by-jenny-jackson/',
     image: '/images/recs/pineapple-street.webp',
-    spine: { background: '#e86aa6', color: '#2b0f1e', width: 42 },
+    spine: { background: '#e86aa6', color: '#2b0f1e', width: 38 },
   },
   {
     id: 'a-history-of-burning',
@@ -472,7 +472,7 @@ export const mediaItems: MediaItem[] = [
     author: 'Janika Oza',
     url: 'https://www.hachettebookgroup.com/titles/janika-oza/a-history-of-burning/9781538724262/',
     image: '/images/recs/a-history-of-burning.webp',
-    spine: { background: '#b12617', color: '#ffe0b0', width: 46 },
+    spine: { background: '#b12617', color: '#ffe0b0', width: 45 },
   },
   {
     id: 'intermezzo',
