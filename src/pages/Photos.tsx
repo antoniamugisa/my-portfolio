@@ -4,22 +4,38 @@ import { X, Compass } from 'lucide-react';
 import { photos, type Photo } from '@/data/photos';
 import { playSound } from '@/lib/sounds';
 
-/** Grid cells per mega-tile (5×5). */
-const TILE_MACRO = 5;
 const GAP_PX = 12;
+/** Columns (and rows) per mega-tile. Always odd, so the intro card has a middle cell. */
+const MIN_COLUMNS = 5;
+const MAX_COLUMNS = 9;
+/** Don't add columns if it would make photos smaller than this. */
+const MIN_CELL_PX = 104;
 
 /** We render a 3×3 grid of mega-tiles around the camera for seamless infinite scroll. */
 const RENDER_TILES = 3;
 
 /** Pixel size of one cell given tile width. */
-function cellPx(tileW: number): number {
-  const contentW = tileW - GAP_PX;
-  return (contentW - (TILE_MACRO - 1) * GAP_PX) / TILE_MACRO;
+function cellPx(tileW: number, columns: number): number {
+  return tileW / columns - GAP_PX;
 }
 
-/** One mega-tile of photos (TILE_MACRO × TILE_MACRO grid). */
+/** Zoom out as the collection grows: enough columns to fit every photo around the intro card, if they stay big enough. */
+function columnsFor(photoCount: number, tileW: number): number {
+  let columns = MIN_COLUMNS;
+  while (
+    columns < MAX_COLUMNS &&
+    columns * columns - 1 < photoCount &&
+    cellPx(tileW, columns + 2) >= MIN_CELL_PX
+  ) {
+    columns += 2;
+  }
+  return columns;
+}
+
+/** One mega-tile of photos (columns × columns grid). */
 const MegaTile = memo(function MegaTile({
   tileW,
+  columns,
   worldX,
   worldY,
   photosList,
@@ -29,6 +45,7 @@ const MegaTile = memo(function MegaTile({
   ty,
 }: {
   tileW: number;
+  columns: number;
   worldX: number;
   worldY: number;
   photosList: Photo[];
@@ -37,9 +54,9 @@ const MegaTile = memo(function MegaTile({
   tx: number;
   ty: number;
 }) {
-  const total = TILE_MACRO * TILE_MACRO;
+  const total = columns * columns;
   const centerIdx = Math.floor(total / 2);
-  const cell = cellPx(tileW);
+  const cell = cellPx(tileW, columns);
 
   const cells: JSX.Element[] = [];
   const numPhotos = photosList.length;
@@ -49,7 +66,9 @@ const MegaTile = memo(function MegaTile({
       cells.push(<div key="center-hole" className="aspect-square rounded-lg bg-muted/30" aria-hidden />);
       continue;
     }
-    const photoIdx = (tileOffset + i) % numPhotos;
+    // The intro card takes a cell, so later cells shift back by one and no photo is skipped.
+    const slot = isCenter && i > centerIdx ? i - 1 : i;
+    const photoIdx = (tileOffset + slot) % numPhotos;
     const photo = photosList[photoIdx];
     cells.push(
       <div
@@ -88,7 +107,7 @@ const MegaTile = memo(function MegaTile({
         top: worldY,
         padding: `0 ${GAP_PX}px ${GAP_PX}px 0`,
         gap: GAP_PX,
-        gridTemplateColumns: `repeat(${TILE_MACRO}, minmax(0, 1fr))`,
+        gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
       }}
     >
       {cells}
@@ -98,9 +117,9 @@ const MegaTile = memo(function MegaTile({
           style={{
             width: cell,
             height: cell,
-            left: '50%',
-            top: '50%',
-            transform: 'translate(-50%, -50%)',
+            // Middle cell's corner: the tile only has padding on its right and bottom.
+            left: (columns >> 1) * (cell + GAP_PX),
+            top: (columns >> 1) * (cell + GAP_PX),
           }}
           role="region"
           aria-label="Photos introduction"
@@ -250,13 +269,7 @@ const Photos = () => {
     setSelectedPhoto(id);
   }, []);
 
-  const cyclePhotos: Photo[] = useMemo(
-    () =>
-      photos.length === 0
-        ? []
-        : Array.from({ length: Math.max(photos.length, TILE_MACRO * TILE_MACRO) }, (_, i) => photos[i % photos.length]),
-    []
-  );
+  const columns = columnsFor(photos.length, tileW);
 
   useLayoutEffect(() => {
     const el = containerRef.current;
@@ -284,8 +297,8 @@ const Photos = () => {
   useLayoutEffect(() => {
     if (tileW <= 0 || viewportW <= 0 || viewportH <= 0 || initializedRef.current) return;
     initializedRef.current = true;
-    const x = tileW / 2 - viewportW / 2;
-    const y = tileW / 2 - viewportH / 2;
+    const x = (tileW - GAP_PX) / 2 - viewportW / 2;
+    const y = (tileW - GAP_PX) / 2 - viewportH / 2;
     camRef.current = { x, y };
     baseTileRef.current = { x: Math.round(x / tileW), y: Math.round(y / tileW) };
     applyWorldTransform(x, y);
@@ -306,8 +319,8 @@ const Photos = () => {
       cancelAnimationFrame(animationRef.current);
     }
 
-    const targetX = tileW / 2 - viewportW / 2;
-    const targetY = tileW / 2 - viewportH / 2;
+    const targetX = (tileW - GAP_PX) / 2 - viewportW / 2;
+    const targetY = (tileW - GAP_PX) / 2 - viewportH / 2;
     const startX = camRef.current.x;
     const startY = camRef.current.y;
     const duration = 400;
@@ -581,9 +594,10 @@ const Photos = () => {
               <MegaTile
                 key={`${tx},${ty}`}
                 tileW={tileW}
+                columns={columns}
                 worldX={worldX}
                 worldY={worldY}
-                photosList={cyclePhotos}
+                photosList={photos}
                 onPhotoClick={openPhoto}
                 isCenter={isCenter}
                 tx={tx}
