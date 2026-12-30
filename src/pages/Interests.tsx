@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { ListPage } from '@/components/ListPage';
-import { ProfileLink } from '@/components/ProfileLink';
+import { OpenGoodreads, OpenLetterboxd, OpenSpotify, OpenSubstack } from '@/components/ProfileLinks';
 import { ScrollRow } from '@/components/ScrollRow';
-import { OpenSpotify, SongsRow } from '@/components/SongsRow';
+import { SongsRow } from '@/components/SongsRow';
 import { RecsFilter } from '@/components/RecsFilter';
 import { useSongs } from '@/hooks/use-songs';
 import { mediaItems, genreSections, type MediaItem } from '@/data/interests';
@@ -10,29 +10,12 @@ import { pickRecs, type RecsChoice } from '@/lib/pick-recs';
 
 const highlightClass = 'inline-block rounded px-2.5 py-1 font-normal text-[15px] md:text-base';
 
-/** Letterboxd's logo in its own colors: three dots, white where they overlap. */
-const LetterboxdIcon = () => (
-  <svg viewBox="0 7.5 24 9" aria-hidden className="h-[11px] w-[29px] shrink-0">
-    <circle cx="4.45" cy="12" r="4.447" fill="#ff8000" />
-    <circle cx="12" cy="12" r="4.447" fill="#00e054" />
-    <circle cx="19.55" cy="12" r="4.447" fill="#40bcf4" />
-    <path
-      fill="#fff"
-      d="M8.225 9.649a4.447 4.447 0 0 1 0 4.702a4.447 4.447 0 0 1 0-4.702zM15.775 9.649a4.447 4.447 0 0 1 0 4.702a4.447 4.447 0 0 1 0-4.702z"
-    />
-  </svg>
-);
-
-const OpenLetterboxd = () => (
-  <ProfileLink href="https://letterboxd.com/antoniamugisa/" icon={<LetterboxdIcon />}>
-    <span className="sr-only sm:not-sr-only">Open Letterboxd</span>
-  </ProfileLink>
-);
-
 /** Where to find more of what I log, for the kinds that have somewhere. */
 const profileLinks: Partial<Record<MediaItem['type'], JSX.Element>> = {
   film: <OpenLetterboxd />,
   music: <OpenSpotify compact />,
+  book: <OpenGoodreads />,
+  essay: <OpenSubstack />,
 };
 
 /** One kind of rec, with its own filter. */
