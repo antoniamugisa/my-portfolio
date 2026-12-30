@@ -1,7 +1,7 @@
 export interface MediaItem {
   id: string;
   title: string;
-  type: 'book' | 'film' | 'tv' | 'game' | 'music';
+  type: 'book' | 'essay' | 'film' | 'tv' | 'game' | 'music';
   /** Short label shown in UI context, e.g. Movie, Album, Essay */
   description: string;
   image?: string;
@@ -18,7 +18,8 @@ export const genreSections: { type: MediaItem['type']; label: string; highlight:
   { type: 'tv', label: 'Shows', highlight: 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200' },
   { type: 'music', label: 'Albums', highlight: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200' },
   { type: 'game', label: 'Games', highlight: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200' },
-  { type: 'book', label: 'Reads', highlight: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200' },
+  { type: 'book', label: 'Books', highlight: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200' },
+  { type: 'essay', label: 'Essays', highlight: 'bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200' },
 ];
 
 /** Full Recs history (every item that has appeared), with links where known. Add `image` paths under /images/recs/ when ready. */
@@ -409,11 +410,11 @@ export const mediaItems: MediaItem[] = [
     image: '/images/recs/god-of-war.webp',
   },
 
-  // —— Essays / books / blogs (type book) ——
+  // —— Essays ——
   {
     id: 'intimacy-of-inconvenience',
     title: 'The Intimacy of Inconvenience',
-    type: 'book',
+    type: 'essay',
     description: 'Essay',
     shape: 'landscape',
     author: 'Emilie Mendham',
@@ -423,13 +424,15 @@ export const mediaItems: MediaItem[] = [
   {
     id: 'whats-meant-for-you',
     title: "what's meant for you, will never pass you by",
-    type: 'book',
+    type: 'essay',
     description: 'Essay',
     shape: 'landscape',
     author: 'Daphne',
     url: 'https://coldmemories.substack.com/p/whats-meant-for-you-will-never-pass',
     image: '/images/recs/whats-meant-for-you.webp',
   },
+
+  // —— Books ——
   {
     id: 'mouths-of-rain',
     title: 'Mouths of Rain',
