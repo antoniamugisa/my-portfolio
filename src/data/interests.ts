@@ -460,4 +460,13 @@ export const mediaItems: MediaItem[] = [
     url: 'https://www.hachettebookgroup.com/titles/janika-oza/a-history-of-burning/9781538724262/',
     image: '/images/recs/a-history-of-burning.webp',
   },
+  {
+    id: 'intermezzo',
+    title: 'Intermezzo',
+    type: 'book',
+    description: 'Book',
+    author: 'Sally Rooney',
+    url: 'https://us.macmillan.com/books/9780374602635/intermezzo/',
+    image: '/images/recs/intermezzo.webp',
+  },
 ];
