@@ -439,4 +439,22 @@ export const mediaItems: MediaItem[] = [
     url: 'https://thenewpress.org/books/mouths-of-rain/',
     image: '/images/recs/mouths-of-rain.webp',
   },
+  {
+    id: 'pineapple-street',
+    title: 'Pineapple Street',
+    type: 'book',
+    description: 'Book',
+    author: 'Jenny Jackson',
+    url: 'https://www.penguinrandomhouse.com/books/702704/pineapple-street-by-jenny-jackson/',
+    image: '/images/recs/pineapple-street.webp',
+  },
+  {
+    id: 'a-history-of-burning',
+    title: 'A History of Burning',
+    type: 'book',
+    description: 'Book',
+    author: 'Janika Oza',
+    url: 'https://www.hachettebookgroup.com/titles/janika-oza/a-history-of-burning/9781538724262/',
+    image: '/images/recs/a-history-of-burning.webp',
+  },
 ];
