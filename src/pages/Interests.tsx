@@ -3,9 +3,10 @@ import { ListPage } from '@/components/ListPage';
 import { ProfileLink } from '@/components/ProfileLink';
 import { ScrollRow } from '@/components/ScrollRow';
 import { SongsRow } from '@/components/SongsRow';
-import { YearFilter, type YearChoice } from '@/components/YearFilter';
+import { RecsFilter } from '@/components/RecsFilter';
 import { useSongs } from '@/hooks/use-songs';
 import { mediaItems, genreSections, type MediaItem } from '@/data/interests';
+import { pickRecs, type RecsChoice } from '@/lib/pick-recs';
 
 const highlightClass = 'inline-block rounded px-2.5 py-1 font-normal text-[15px] md:text-base';
 
@@ -28,25 +29,25 @@ const OpenLetterboxd = () => (
   </ProfileLink>
 );
 
-/** One kind of rec, with its own year filter. */
+/** One kind of rec, with its own filter. */
 const RecsRow = ({ type, label, highlight, priority }: (typeof genreSections)[number] & { priority: boolean }) => {
-  const [year, setYear] = useState<YearChoice>('all');
+  const [choice, setChoice] = useState<RecsChoice>('all');
   const items = mediaItems.filter((item) => item.type === type);
-  const shown = year === 'all' ? items : items.filter((item) => item.year === year);
+  const shown = pickRecs(items, choice);
 
   return (
     <ScrollRow
       heading={<h2 className={`${highlightClass} ${highlight}`}>{label}</h2>}
       filter={
-        <YearFilter
-          label={`Filter ${label} by year`}
-          years={items.map((item) => item.year)}
-          value={year}
-          onChange={setYear}
+        <RecsFilter
+          label={`Filter ${label}`}
+          items={items}
+          value={choice}
+          onChange={setChoice}
           aside={type === 'film' ? <OpenLetterboxd /> : undefined}
         />
       }
-      cardsKey={year}
+      cardsKey={choice}
     >
       {shown.map((item, index) => (
         <MediaCard key={item.id} item={item} priority={priority && index < 4} />

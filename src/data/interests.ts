@@ -2,8 +2,10 @@ export interface MediaItem {
   id: string;
   title: string;
   type: 'book' | 'essay' | 'film' | 'tv' | 'game' | 'music';
-  /** The year it counts under in the year filter: when I was into it, not when it came out. */
-  year: number;
+  /** The year it counts under in the filter: when I was into it, not when it came out. Without one it's only under All (and Favs). */
+  year?: number;
+  /** Its place among my favorites. Movies' match my Letterboxd top 4. */
+  fav?: number;
   /** Short label shown in UI context, e.g. Movie, Album, Essay */
   description: string;
   image?: string;
@@ -27,6 +29,36 @@ export const genreSections: { type: MediaItem['type']; label: string; highlight:
 /** Full Recs history (every item that has appeared), with links where known. New recs go at the front of their section. Add `image` paths under /images/recs/ when ready. */
 export const mediaItems: MediaItem[] = [
   // —— Film ——
+  {
+    id: 'spider-man-across-the-spider-verse',
+    title: 'Spider-Man: Across the Spider-Verse',
+    type: 'film',
+    fav: 1,
+    description: 'Movie',
+    author: 'Joaquim Dos Santos, Kemp Powers, Justin K. Thompson',
+    url: 'https://letterboxd.com/film/spider-man-across-the-spider-verse/',
+    image: '/images/recs/spider-man-across-the-spider-verse.webp',
+  },
+  {
+    id: 'hairspray',
+    title: 'Hairspray',
+    type: 'film',
+    fav: 2,
+    description: 'Movie',
+    author: 'Adam Shankman',
+    url: 'https://letterboxd.com/film/hairspray-2007/',
+    image: '/images/recs/hairspray.webp',
+  },
+  {
+    id: 'puss-in-boots-the-last-wish',
+    title: 'Puss in Boots: The Last Wish',
+    type: 'film',
+    fav: 4,
+    description: 'Movie',
+    author: 'Joel Crawford',
+    url: 'https://letterboxd.com/film/puss-in-boots-the-last-wish/',
+    image: '/images/recs/puss-in-boots-the-last-wish.webp',
+  },
   {
     id: 'hope',
     title: 'Hope',
@@ -142,6 +174,7 @@ export const mediaItems: MediaItem[] = [
     title: 'Interstellar',
     type: 'film',
     year: 2025,
+    fav: 3,
     description: 'Movie',
     author: 'Christopher Nolan',
     url: 'https://www.legendary.com/film/interstellar/',
