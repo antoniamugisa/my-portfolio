@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback, useLayoutEffect, useMemo, mem
 import { useLocation } from 'react-router-dom';
 import { X, Compass } from 'lucide-react';
 import { photos, type Photo } from '@/data/photos';
+import { PhotoGear } from '@/components/PhotoGear';
 import { playSound } from '@/lib/sounds';
 
 const GAP_PX = 12;
@@ -618,6 +619,8 @@ const Photos = () => {
           </p>
         </div>
       )}
+
+      <PhotoGear />
 
       <button
         type="button"
