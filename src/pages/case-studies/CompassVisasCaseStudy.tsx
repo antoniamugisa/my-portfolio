@@ -122,9 +122,10 @@ function checkFinding(quotes: Quote[], pages: Pages): Quote[] | null {
         client entered is deleted.
       </P>
       <P>
-        A teammate built two more pieces of this: payment plans that can be paid from a US bank account as well as by card,
-        and an email monitor that posts unanswered client emails to Slack, with buttons to mark one handled, take it on or
-        open it in the team's inbox.
+        A teammate built three more pieces of this. Payment plans can be paid from a US bank account as well as by card. An
+        email monitor posts unanswered client emails to Slack, with buttons to mark one handled, take it on or open it in
+        the team's inbox, and shows them in the app on a board with a column for each person, where dragging a card hands
+        the email to someone else. And a case can now be archived instead of deleted, then restored to the stage it was in.
       </P>
 
       <CaseHeading id="how-its-built" level={2}>
